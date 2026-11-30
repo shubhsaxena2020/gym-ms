@@ -78,7 +78,10 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
   try {
     const { payload } = await jwtVerify(token, authSecret(), { algorithms: ["HS256"] });
     const sid = typeof payload.sid === "string" ? payload.sid : "";
-    if (!payload.sub || !sid) return null;
+    if (!payload.sub || !sid) {
+      console.log("auth.reject bad-payload");
+      return null;
+    }
     const hit = sessionCache.get(sid);
     if (hit && hit.until > Date.now() && hit.user.id === payload.sub && hit.v === payload.v) return hit.user;
     const db = await getDb();
@@ -94,6 +97,8 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
     // (ids are deterministic in the demo seed). Never used with a real database.
     if (!row && isDemoMode()) [u] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
     if (!u || !u.active || u.sessionVersion !== payload.v) {
+      // Reason only (no ids or personal data) — helps diagnose sign-outs in the runtime logs.
+      console.log(`auth.reject ${!u ? (row ? "no-user" : "no-session") : !u.active ? "inactive" : "version"} demo=${isDemoMode()}`);
       sessionCache.delete(sid);
       return null;
     }
@@ -104,7 +109,8 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
     if (sessionCache.size > 5000) sessionCache.clear();
     sessionCache.set(sid, { user, v: u.sessionVersion, until: Date.now() + SESSION_CACHE_MS });
     return user;
-  } catch {
+  } catch (e) {
+    console.log(`auth.reject error ${(e as Error)?.name ?? "unknown"}`);
     return null;
   }
 });
