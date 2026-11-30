@@ -14,7 +14,7 @@ export default async function KioskPage({ searchParams }: { searchParams: Promis
   const user = await requirePage("attendance.view");
   const db = await getDb();
   const sp = await searchParams;
-  const [gym, list, scoped] = await Promise.all([getSetting(db, "gym"), db.select().from(branches).where(eq(branches.active, true)).orderBy(asc(branches.name)), activeBranch(user)]);
+  const [gym, list, scoped] = await Promise.all([getSetting(db, "gym"), db.select().from(branches).where(eq(branches.active, true)).orderBy(asc(branches.createdAt), asc(branches.name)), activeBranch(user)]);
   const branch = list.find((b) => b.id === (user.branchId ?? sp.b ?? scoped)) ?? list[0];
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-zinc-950 px-4 py-10 text-white" style={{ ["--brand" as string]: gym.primaryColor }}>

@@ -8,7 +8,7 @@ import { activeBranch } from "@/lib/branch";
 import { formatINR } from "@/lib/money";
 import { formatPhone } from "@/lib/phone";
 import { getSettings } from "@/lib/settings";
-import { addDays, fmtDate, fmtDateTime, monthDay, todayIST } from "@/lib/time";
+import { addDays, fmtDate, fmtDateTime, monthDay, nowMs, todayIST } from "@/lib/time";
 import { EmptyState, PageHeader, Section } from "@/components/kit";
 import { WaButton } from "@/components/wa";
 import { MessageDrafter } from "@/components/message-drafter";
@@ -55,10 +55,10 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     rows = b.map((r) => ({ id: r.id, name: r.name, phone: r.phone, detail: "Birthday today", template: "birthday" }));
   }
   const [recent, ai] = await Promise.all([
-    db.select({ m: messageLog, name: members.name, by: users.name }).from(messageLog).leftJoin(members, eq(members.id, messageLog.memberId)).leftJoin(users, eq(users.id, messageLog.byUser)).where(gte(messageLog.at, new Date(Date.now() - 7 * 86400_000))).orderBy(desc(messageLog.at)).limit(30),
+    db.select({ m: messageLog, name: members.name, by: users.name }).from(messageLog).leftJoin(members, eq(members.id, messageLog.memberId)).leftJoin(users, eq(users.id, messageLog.byUser)).where(gte(messageLog.at, new Date(nowMs() - 7 * 86400_000))).orderBy(desc(messageLog.at)).limit(30),
     Promise.resolve(cfg.ai.enabled && cfg.ai.messageDrafts ? aiKnownStatus() : { ok: false, reason: "AI message drafts are switched off in Settings." }),
   ]);
-  const sentToday = new Set(recent.filter((r) => r.m.at.getTime() > Date.now() - 86400_000).map((r) => `${r.m.memberId}:${r.m.template.split(":")[0]}`));
+  const sentToday = new Set(recent.filter((r) => r.m.at.getTime() > nowMs() - 86400_000).map((r) => `${r.m.memberId}:${r.m.template.split(":")[0]}`));
   return (
     <div>
       <PageHeader title="WhatsApp messages" description="Free click-to-chat: each button opens WhatsApp with the message ready. You press send. Templates are editable in Settings." />

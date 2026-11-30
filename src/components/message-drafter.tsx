@@ -13,11 +13,12 @@ import type { ActionState } from "@/lib/action";
 
 export function MessageDrafter({ aiOk, aiReason, gym }: { aiOk: boolean; aiReason: string; gym: string }) {
   const [state, action] = useActionState(draftMessageAction, {} as ActionState);
-  const [text, setText] = React.useState("");
+  const [edit, setEdit] = React.useState<{ for: ActionState; text: string } | null>(null);
+  const draft = (state.data as { text?: string } | undefined)?.text ?? "";
+  const text = edit && edit.for === state ? edit.text : draft;
+  const setText = (t: string) => setEdit({ for: state, text: t });
   const [member, setMember] = React.useState<Picked | null>(null);
   React.useEffect(() => {
-    const d = state.data as { text?: string } | undefined;
-    if (d?.text) setText(d.text);
     if (state.message) (state.ok ? toast.info : toast.error)(state.message);
     if (state.error) toast.error(state.error);
   }, [state]);

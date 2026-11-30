@@ -7,7 +7,7 @@ import { classBookings, classSessions, classTypes, members, users } from "@/db/s
 import { requirePage } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { formatPhone } from "@/lib/phone";
-import { fmtDate } from "@/lib/time";
+import { fmtDate, nowMs } from "@/lib/time";
 import { ActionForm, InlineAction, SubmitButton } from "@/components/form";
 import { Avatar, PageHeader, Section, StatusBadge } from "@/components/kit";
 import { MemberPicker } from "@/components/member-picker";
@@ -29,7 +29,7 @@ export default async function ClassSessionPage({ params }: { params: Promise<{ i
   const booked = active.filter((r) => r.b.status === "booked" || r.b.status === "attended" || r.b.status === "no_show");
   const waitlist = active.filter((r) => r.b.status === "waitlist");
   const canMark = can(user.role, "classes.attendance") && (user.role !== "trainer" || s.s.trainerId === user.id);
-  const started = s.s.startsAt.getTime() <= Date.now();
+  const started = s.s.startsAt.getTime() <= nowMs();
   return (
     <div className="max-w-4xl">
       <PageHeader

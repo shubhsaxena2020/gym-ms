@@ -117,3 +117,8 @@ export function istHour(d: Date): number {
 export const monthDay = (dateStr: string) => dateStr.slice(5, 10);
 
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** Current epoch ms (server renders are per-request, so this is intentional). */
+export function nowMs(): number {
+  return Date.now();
+}

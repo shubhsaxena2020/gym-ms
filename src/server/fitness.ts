@@ -71,7 +71,7 @@ export function workoutTemplate(input: { goal: Goal; experience: string; daysPer
   ];
   if (input.medicalNotes?.trim()) notes.unshift("Medical notes on file — trainer must review exercise selection before starting.");
   const label = g.replace("_", " ");
-  return { summary: `${d}-day ${label} plan for a ${e} lifter.`, days, notes };
+  return { summary: `${d}-day ${label} plan for ${/^[aeiou]/.test(e) ? "an" : "a"} ${e} lifter.`, days, notes };
 }
 
 /** Mifflin-St Jeor BMR x activity, adjusted for the goal; macros from protein-first targets. */

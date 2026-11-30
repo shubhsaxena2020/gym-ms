@@ -53,10 +53,16 @@ export async function seed(db: DB, opts: { today?: string } = {}) {
   await db.insert(s.settings).values((Object.keys(DEFAULT_SETTINGS) as SettingKey[]).map((key) => ({ key, value: DEFAULT_SETTINGS[key] }))).onConflictDoNothing();
 
   // ---------- branches ----------
-  const [main, second] = await db
+  // Inserted one by one so the main branch is the oldest (default for kiosk/day close).
+  const [main] = await db
     .insert(s.branches)
     .values([
-      { name: "Keshavpuram (Main)", code: "KSP", address: "Keshavpuram, Kalyanpur, Kanpur 208019", phone: "9000000100", capacity: 90, openHours: "Mon–Sat 5 AM–11 PM · Sun 7 AM–1 PM" },
+      { name: "Keshavpuram (Main)", code: "KSP", address: "Keshavpuram, Kalyanpur, Kanpur 208019", phone: "9000000100", capacity: 90, openHours: "Mon–Sat 5 AM–11 PM · Sun 7 AM–1 PM", createdAt: new Date(Date.now() - 60_000) },
+    ])
+    .returning();
+  const [second] = await db
+    .insert(s.branches)
+    .values([
       { name: "DEMO Branch – Kakadeo", code: "KKD", address: "Fictional demo branch, Kakadeo, Kanpur", phone: "9000000200", capacity: 50, openHours: "Mon–Sat 6 AM–10 PM" },
     ])
     .returning();

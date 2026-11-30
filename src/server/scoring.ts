@@ -100,7 +100,8 @@ export function leadScore(f: LeadFeatures): LeadScore {
   let nextAction: string;
   if (f.followUpOverdueDays != null && f.followUpOverdueDays > 0) nextAction = `Follow up today — overdue by ${f.followUpOverdueDays} day(s).`;
   else if (f.status === "new" && f.activities === 0) nextAction = "Call within the hour while interest is high; offer a free trial.";
-  else if (f.status === "trial" && f.trialDate && f.trialDate >= f.today) nextAction = `Send a WhatsApp reminder the day before the trial (${f.trialDate}).`;
+  else if (f.status === "trial" && f.trialDate === f.today) nextAction = "Trial is today — confirm the time on WhatsApp and have a trainer ready to greet them.";
+  else if (f.status === "trial" && f.trialDate && f.trialDate > f.today) nextAction = `Send a WhatsApp reminder the day before the trial (${f.trialDate}).`;
   else if (f.status === "trial") nextAction = "Ask how the trial went and offer the Half-Yearly plan with a joining deadline.";
   else if (f.status === "negotiation") nextAction = "Share the best-value offer (referral/couple/student) and set a decision date.";
   else if (f.status === "contacted") nextAction = "Invite them for a free trial session this week.";

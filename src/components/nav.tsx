@@ -85,8 +85,6 @@ function Brand({ name, tagline }: { name: string; tagline: string }) {
 
 export function SideNav({ items, gymName, tagline }: { items: NavItem[]; gymName: string; tagline: string }) {
   const [open, setOpen] = React.useState(false);
-  const path = usePathname();
-  React.useEffect(() => setOpen(false), [path]);
   return (
     <>
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-zinc-950 lg:flex">

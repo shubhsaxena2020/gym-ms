@@ -14,10 +14,7 @@ export function MemberPicker({ name = "memberId", onPick, initial, placeholder =
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState(0);
   React.useEffect(() => {
-    if (q.trim().length < 2) {
-      setResults([]);
-      return;
-    }
+    if (q.trim().length < 2) return;
     const ctl = new AbortController();
     const t = setTimeout(async () => {
       try {
@@ -34,6 +31,7 @@ export function MemberPicker({ name = "memberId", onPick, initial, placeholder =
       ctl.abort();
     };
   }, [q, excludeId]);
+  const shown = q.trim().length < 2 ? [] : results;
   const choose = (m: Picked | null) => {
     setPicked(m);
     setOpen(false);
@@ -59,12 +57,12 @@ export function MemberPicker({ name = "memberId", onPick, initial, placeholder =
       <Input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        onFocus={() => results.length && setOpen(true)}
+        onFocus={() => shown.length && setOpen(true)}
         onKeyDown={(e) => {
-          if (!open || !results.length) return;
-          if (e.key === "ArrowDown") (e.preventDefault(), setActive((a) => Math.min(results.length - 1, a + 1)));
+          if (!open || !shown.length) return;
+          if (e.key === "ArrowDown") (e.preventDefault(), setActive((a) => Math.min(shown.length - 1, a + 1)));
           if (e.key === "ArrowUp") (e.preventDefault(), setActive((a) => Math.max(0, a - 1)));
-          if (e.key === "Enter") (e.preventDefault(), choose(results[active]));
+          if (e.key === "Enter") (e.preventDefault(), choose(shown[active]));
           if (e.key === "Escape") setOpen(false);
         }}
         placeholder={placeholder}
@@ -78,10 +76,10 @@ export function MemberPicker({ name = "memberId", onPick, initial, placeholder =
       />
       {open && (
         <ul id="member-results" role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-lg border bg-white py-1 text-sm shadow-lg">
-          {results.length === 0 ? (
+          {shown.length === 0 ? (
             <li className="px-3 py-2 text-muted-foreground">No members found</li>
           ) : (
-            results.map((r, i) => (
+            shown.map((r, i) => (
               <li key={r.id} role="option" aria-selected={i === active}>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(r)} className={`flex w-full justify-between px-3 py-2 text-left ${i === active ? "bg-zinc-100" : "hover:bg-zinc-50"}`}>
                   <span className="font-medium">{r.name}</span>
