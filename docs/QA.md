@@ -30,6 +30,7 @@ Phases 4-7 (testing, bug hunt, comparison, re-test). Newest results at the top o
 | 10 | Review | AI status probe made a live AI call on page load (slow navigation) | Pages use cached/known status; probe only on real AI use |
 | 11 | Bug hunt | Entrance QR screen needed a staff login that expires after 12 h — the gym's screen would go blank daily | Login-free `/display?b=…&k=…` link signed per branch; it can only fetch the rotating QR (no member data); wrong key → 404 |
 | 12 | Bug hunt | Refunding/voiding an **upgrade** invoice cancelled the new plan but left the old one "upgraded" — member lost both | Cancelling an upgrade restores the previous plan (original end + net freeze days); unit-tested |
+| 14 | Production E2E | In demo mode every serverless instance has its own in-memory database, so a login made on one instance was rejected by another ("Your session has expired") | Demo seed now uses deterministic ids (identical on every instance, unit-tested), class sessions get stable ids per slot+date, and in demo mode only a valid signed session is accepted for the same user id. Verified on production: 60/60 requests accepted across instances. Records created at runtime are still per-instance in demo mode — that goes away with Supabase |
 | 13 | Bug hunt | A member could try another member's receipt URL | Already scoped by member id → 404; now covered by an E2E IDOR test |
 
 ## Bug-hunt checklist (owner's list)
