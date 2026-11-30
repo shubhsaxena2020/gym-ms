@@ -63,7 +63,7 @@ export function answerWithoutAi(q: string, s: Stats): string | null {
   if (/renew|expir/.test(t)) return `${s.renewals.dueNext7Days} membership(s) end in the next 7 days without a renewal. Open WhatsApp → Renewals due.`;
   if (/churn|risk|leav|quit|drop/.test(t)) return `${s.churn.high} member(s) are high risk and ${s.churn.medium} medium. Main reasons: ${s.churn.topReasons.join(", ") || "none"}. See Reports → Churn risk.`;
   if (/lead|enquir|conver|trial/.test(t)) return `${s.leads.newLast7Days} new lead(s) this week, ${s.leads.followUpsDue} follow-up(s) due. Last 90 days by stage: ${Object.entries(s.leads.funnelLast90Days).map(([k, v]) => `${k} ${v}`).join(", ")}.`;
-  if (/busy|peak|crowd|rush|quiet|time/.test(t)) return `Busiest slot: ${s.attendance.busiest}. Quietest evenings: ${s.attendance.quietestEvening}.`;
+  if (/bus(y|iest)|peak|crowd|rush|quiet|time/.test(t)) return `Busiest slot: ${s.attendance.busiest}. Quietest evenings: ${s.attendance.quietestEvening}.`;
   if (/trainer|commission|pt/.test(t)) return s.trainers.commissionThisMonth.length ? s.trainers.commissionThisMonth.map((c) => `${c.trainer}: ${c.sessions} sessions, ${inr(c.commission)}`).join("; ") : "No PT sessions completed this month yet.";
   if (/plan|popular|sell/.test(t)) return s.money_rupees.topPlansLast90Days.map((p) => `${p.plan}: ${p.sold} sold (${inr(p.revenue)})`).join("; ") || "No plan sales in the last 90 days.";
   if (/member|active|joined|new/.test(t)) return `${s.members.active} active members; ${s.members.newThisMonth} joined this month; ${s.members.checkInsToday} check-ins today.`;

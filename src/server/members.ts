@@ -35,13 +35,15 @@ export async function listMembers(
   const soon = addDays(today, 7);
   const q = (f.q ?? "").trim().slice(0, 60);
   const like = `%${q.replace(/[%_\\]/g, "")}%`;
-  const digits = q.replace(/\D/g, "");
+  // Phone search only for digit-only queries, so "FBC-0001" doesn't match phones containing 0001.
+  const digits = /[a-z]/i.test(q) ? "" : q.replace(/\D/g, "");
   const search = q
     ? sql`and (m.name ilike ${like} or m.code ilike ${like} ${digits.length >= 3 ? sql`or m.phone like ${"%" + digits + "%"}` : sql``})`
     : sql``;
   const branch = f.branchId ? sql`and m.branch_id = ${f.branchId}` : sql``;
   const trainer = f.trainerId ? sql`and m.trainer_id = ${f.trainerId}` : sql``;
   const state = (MEMBER_STATES as readonly string[]).includes(f.state ?? "") ? f.state : null;
+  const exactFirst = q ? sql`(m.code = ${q.toUpperCase()} or m.phone = ${digits}) desc,` : sql``;
   const order = f.sort === "expiry" ? sql`s.end_date asc nulls last` : f.sort === "recent" ? sql`m.created_at desc` : f.sort === "visit" ? sql`s.last_visit asc nulls first` : sql`m.name asc`;
   const base = sql`
     with s as (
@@ -71,7 +73,7 @@ export async function listMembers(
     db.execute(sql`${base}
       select m.id, m.code, m.name, m.phone, m.gender, m.photo, u.name as trainer_name, t.plan_name, t.end_date::text as end_date, t.state, t.last_visit, t.due
       from t join members m on m.id = t.id left join users u on u.id = m.trainer_id ${where}
-      order by ${order}, m.id
+      order by ${exactFirst} ${order}, m.id
       limit ${pageSize} offset ${Math.max(0, (f.page - 1) * pageSize)}`),
     db.execute(sql`${base} select t.state, count(*)::int as c from t group by t.state`),
   ]);
@@ -138,11 +140,11 @@ export async function searchMembers(db: DB, q: string, limit = 8) {
   const s = q.trim().slice(0, 60);
   if (s.length < 2) return [];
   const like = `%${s.replace(/[%_\\]/g, "")}%`;
-  const digits = s.replace(/\D/g, "");
+  const digits = /[a-z]/i.test(s) ? "" : s.replace(/\D/g, "");
   return db
     .select({ id: members.id, name: members.name, code: members.code, phone: members.phone, photo: members.photo })
     .from(members)
     .where(and(sql`${members.deletedAt} is null`, sql`(${members.name} ilike ${like} or ${members.code} ilike ${like} ${digits.length >= 3 ? sql`or ${members.phone} like ${"%" + digits + "%"}` : sql``})`))
-    .orderBy(asc(members.name))
+    .orderBy(sql`(${members.code} = ${s.toUpperCase()} or ${members.phone} = ${digits}) desc`, asc(members.name))
     .limit(limit);
 }

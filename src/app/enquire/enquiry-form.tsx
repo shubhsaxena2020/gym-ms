@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ActionForm, Field, FormMessage, SelectField, SubmitButton } from "@/components/form";
+import { ActionForm, Field, SelectField, SubmitButton } from "@/components/form";
 import { publicEnquiryAction } from "@/actions/leads";
 
 export function EnquiryForm() {
@@ -12,9 +12,7 @@ export function EnquiryForm() {
   return (
     <ActionForm action={publicEnquiryAction} toastOnSuccess={false} className="mt-5 grid gap-3">
       {(state) =>
-        state.ok ? (
-          <FormMessage state={state} />
-        ) : (
+        state.ok ? null : (
           <>
             <input ref={tRef} type="hidden" name="t" defaultValue="0" />
             <div aria-hidden className="absolute -left-[9999px]">

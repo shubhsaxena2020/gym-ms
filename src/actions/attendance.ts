@@ -54,7 +54,8 @@ export async function deskCheckInAction(_: ActionState, fd: FormData): Promise<A
     const r = await checkIn(db, { memberId, branchId, method: String(fd.get("scan") ?? "").startsWith("GMS:") ? "personal_qr" : "desk", byUser: user.id, overrideReason: override, block: rules.blockCheckinWithoutMembership, grace: rules.gracePeriodDays });
     if (r.status === "ok" && override) await audit(db, { userId: user.id, userName: user.name, action: "attendance.override", entity: "member", entityId: memberId });
     revalidatePath("/attendance");
-    return describe(r);
+    const out = describe(r);
+    return { ...out, data: { ...(out.data as object), memberId } };
   } catch (e) {
     return toActionError(e);
   }

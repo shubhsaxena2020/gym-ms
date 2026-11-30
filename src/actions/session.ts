@@ -12,7 +12,7 @@ import { audit } from "@/lib/audit";
 import { clearSessionCookie, clientIp, createSessionCookie, getUser, invalidateSessionCache, requirePerm } from "@/lib/auth";
 import { BRANCH_COOKIE } from "@/lib/branch";
 import { normalizePhone } from "@/lib/phone";
-import { rateLimit } from "@/lib/rate-limit";
+import { hit, isLimited, rateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 const LoginSchema = z.object({ id: z.string().trim().min(3, "Enter your email or mobile number").max(120), password: z.string().min(1, "Enter your password").max(200), next: z.string().max(200).optional() });
 
@@ -26,23 +26,29 @@ export async function loginAction(_: ActionState, fd: FormData): Promise<ActionS
   try {
     const input = LoginSchema.parse(Object.fromEntries(fd));
     const ip = await clientIp();
-    if (!rateLimit(`login:${ip}`, 20, 10 * 60_000).ok) throw new UserError("Too many attempts. Please wait a few minutes and try again.");
+    // Members often share the gym's Wi-Fi (one IP), so only failures are counted per account+IP;
+    // the per-IP ceiling just stops brute force across many accounts.
+    const failKey = `login-fail:${ip}:${input.id.toLowerCase()}`;
+    if (!rateLimit(`login:${ip}`, 300, 10 * 60_000).ok || isLimited(failKey, 10).limited) throw new UserError("Too many attempts. Please wait a few minutes and try again.");
     const db = await getDb();
     const phone = normalizePhone(input.id);
     const where = phone && !input.id.includes("@") ? eq(users.phone, phone) : sql`lower(${users.email}) = ${input.id.toLowerCase()}`;
     const [u] = await db.select().from(users).where(where).limit(1);
     const ok = await bcrypt.compare(input.password, u?.passwordHash ?? DUMMY);
     if (!u || !u.active) {
+      hit(failKey, 10 * 60_000);
       await audit(db, { action: "auth.login_failed", details: { reason: u ? "inactive" : "unknown" }, ip });
       throw new UserError("Wrong email/mobile or password.");
     }
     if (u.lockedUntil && u.lockedUntil > new Date()) throw new UserError(`Account locked after too many wrong passwords. Try again after ${LOCK_MINUTES} minutes or ask the owner to reset it.`);
     if (!ok) {
+      hit(failKey, 10 * 60_000);
       const fails = u.failedLogins + 1;
       await db.update(users).set({ failedLogins: fails, lockedUntil: fails >= MAX_FAILS ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null }).where(eq(users.id, u.id));
       await audit(db, { userId: u.id, userName: u.name, action: "auth.login_failed", details: { fails }, ip });
       throw new UserError(fails >= MAX_FAILS ? `Too many wrong passwords. Account locked for ${LOCK_MINUTES} minutes.` : "Wrong email/mobile or password.");
     }
+    resetRateLimit(failKey);
     const h = await headers();
     await createSessionCookie({ id: u.id, role: u.role, sessionVersion: u.sessionVersion }, { ip, userAgent: h.get("user-agent") ?? "" });
     await Promise.all([

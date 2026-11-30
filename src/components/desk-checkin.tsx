@@ -14,7 +14,7 @@ export function DeskCheckIn({ canOverride }: { canOverride: boolean }) {
   const [mode, setMode] = React.useState<"scan" | "search">("scan");
   const scanRef = React.useRef<HTMLInputElement>(null);
   const formRef = React.useRef<HTMLFormElement>(null);
-  const data = state.data as { status?: string } | undefined;
+  const data = state.data as { status?: string; memberId?: string } | undefined;
   const blocked = data?.status === "blocked";
   React.useEffect(() => {
     if (!state.ok && !state.error) return;
@@ -39,6 +39,7 @@ export function DeskCheckIn({ canOverride }: { canOverride: boolean }) {
         ) : (
           <MemberPicker key={blocked ? "blocked" : String((data as { at?: unknown } | undefined)?.at ?? "")} autoFocus />
         )}
+        {blocked && canOverride && data?.memberId && <input type="hidden" name="memberId" value={data.memberId} />}
         {blocked && canOverride && <Input name="override" placeholder="Override reason (e.g. paying today)" aria-label="Override reason" required />}
         <SubmitButton className="h-10 w-full" pendingText="Checking in…">
           {blocked && canOverride ? "Override & check in" : "Check in"}

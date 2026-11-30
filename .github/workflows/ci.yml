@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gym
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      AUTH_SECRET: ci-only-secret-0123456789-0123456789-abcdef
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npx next typegen && npm run typecheck
+      - name: Unit tests (PGlite + real Postgres concurrency)
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/gym
+        run: npm test
+      - name: Migrate + seed a real Postgres (twice, must be idempotent)
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/gym
+        run: |
+          psql postgres://postgres:postgres@localhost:5432/gym -c "drop schema public cascade; create schema public;"
+          npm run db:migrate && npm run db:seed && npm run db:migrate && npm run db:seed
+      - name: Build
+        run: npm run build
+      - name: E2E (Playwright, desktop + mobile, demo mode)
+        env:
+          E2E_BASE_URL: http://localhost:3000
+        run: |
+          npx playwright install --with-deps chromium
+          (npx next start -p 3000 > server.log 2>&1 &)
+          npx wait-on -t 90000 http://localhost:3000/api/health || (cat server.log; exit 1)
+          npm run test:e2e
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

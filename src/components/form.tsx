@@ -62,7 +62,17 @@ export function ActionForm({
   onSuccess?: (s: ActionState) => void;
   id?: string;
 }) {
-  const [state, formAction] = useActionState(action, {} as ActionState);
+  // Toasts are raised inside the action wrapper (before React commits), so they still show when
+  // the result re-renders the page and unmounts this form (e.g. Freeze → Unfreeze).
+  const wrapped = React.useCallback(
+    async (prev: ActionState, fd: FormData) => {
+      const r = await action(prev, fd);
+      if (r.ok && toastOnSuccess && r.message) toast.success(r.message);
+      return r;
+    },
+    [action, toastOnSuccess],
+  );
+  const [state, formAction] = useActionState(wrapped, {} as ActionState);
   const ref = React.useRef<HTMLFormElement>(null);
   const last = React.useRef<ActionState | null>(null);
   React.useEffect(() => {
@@ -70,10 +80,9 @@ export function ActionForm({
     last.current = state;
     if (state.ok) {
       if (resetOnSuccess) ref.current?.reset();
-      if (toastOnSuccess && state.message) toast.success(state.message);
       onSuccess?.(state);
     }
-  }, [state, resetOnSuccess, toastOnSuccess, onSuccess]);
+  }, [state, resetOnSuccess, onSuccess]);
   return (
     <FieldErrors.Provider value={state.fieldErrors}>
       <form ref={ref} action={formAction} className={className} id={id} noValidate={false}>
@@ -199,14 +208,16 @@ export function InlineAction({
   className?: string;
   icon?: React.ReactNode;
 }) {
-  const [state, formAction] = useActionState(action, {} as ActionState);
-  const last = React.useRef<ActionState | null>(null);
-  React.useEffect(() => {
-    if (state === last.current) return;
-    last.current = state;
-    if (state.error) toast.error(state.error);
-    else if (state.ok && state.message) toast.success(state.message);
-  }, [state]);
+  const wrapped = React.useCallback(
+    async (prev: ActionState, fd: FormData) => {
+      const r = await action(prev, fd);
+      if (r.error) toast.error(r.error);
+      else if (r.ok && r.message) toast.success(r.message);
+      return r;
+    },
+    [action],
+  );
+  const [, formAction] = useActionState(wrapped, {} as ActionState);
   return (
     <form
       action={formAction}
