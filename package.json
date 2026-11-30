@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "tsx scripts/embed-migrations.ts && next build",
+    "vercel-build": "tsx scripts/vercel-migrate.ts && npm run build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
