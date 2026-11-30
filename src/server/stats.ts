@@ -192,6 +192,11 @@ export async function reportData(db: DB, branchId: string | null, from: string, 
       sql`select plan_name, count(*) as c, sum(price) as revenue from memberships where created_at::date between ${from} and ${to} and price > 0 ${b("branch_id", branchId)} group by 1 order by 3 desc`,
     ),
   ]);
+  const referrers = await q<{ id: string; name: string; c: unknown }>(
+    db,
+    sql`select r.id, r.name, count(*) as c from members m join members r on r.id = m.referred_by
+        where m.deleted_at is null and m.joined_on between ${from} and ${to} ${b("m.branch_id", branchId)} group by r.id, r.name order by 3 desc limit 10`,
+  );
   const expenseTotal = expenses.reduce((s, e) => s + n(e.total), 0);
   const collected = byMonth.reduce((s, m) => s + n(m.collected) - n(m.refunds), 0);
   return {
@@ -206,6 +211,7 @@ export async function reportData(db: DB, branchId: string | null, from: string, 
     funnel: Object.fromEntries(funnel.map((f) => [f.status, n(f.c)])) as Record<string, number>,
     sources: sources.map((s) => ({ source: s.source, count: n(s.c), won: n(s.won) })),
     commissions: commissions.map((c) => ({ trainerId: c.trainer_id, name: c.name, sessions: n(c.sessions), commission: n(c.commission) })),
+    referrers: referrers.map((x) => ({ id: x.id, name: x.name, count: n(x.c) })),
     plansSold: plansSold.map((p) => ({ plan: p.plan_name, count: n(p.c), revenue: n(p.revenue) })),
   };
 }

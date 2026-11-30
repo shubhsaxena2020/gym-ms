@@ -154,6 +154,8 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
                 ["Diet", titleCase(m.dietPref)],
                 ["Height", m.heightCm ? `${m.heightCm} cm` : ""],
                 ["Source", titleCase(m.source)],
+                ["Referred by", b.referrer ? <Link key="r" href={`/members/${b.referrer.id}`} className="underline">{b.referrer.name}</Link> : ""],
+                ["Referrals brought", b.referrals.length ? b.referrals.map((r) => r.name).join(", ") : ""],
                 ["Joined", fmtDate(m.joinedOn)],
                 ["Notes", m.notes],
               ]}

@@ -4,6 +4,8 @@ import * as React from "react";
 import { Camera } from "lucide-react";
 import { ActionForm, Field, SelectField, SubmitButton, TextField } from "@/components/form";
 import type { ActionState } from "@/lib/action";
+import { MemberPicker, type Picked } from "@/components/member-picker";
+import { Label } from "@/components/ui/label";
 
 type Member = {
   id?: string;
@@ -26,6 +28,8 @@ type Member = {
   notes?: string;
   photo?: string | null;
 };
+
+export type Referrer = Picked | null;
 
 /** Resize a picked/captured photo to 320 px JPEG in the browser (keeps uploads tiny). */
 async function resize(file: File): Promise<string> {
@@ -54,6 +58,7 @@ export function MemberForm({
   trainers,
   canMedical,
   submitLabel,
+  referrer = null,
 }: {
   action: (s: ActionState, fd: FormData) => Promise<ActionState>;
   member?: Member;
@@ -61,6 +66,7 @@ export function MemberForm({
   trainers: { id: string; name: string }[];
   canMedical: boolean;
   submitLabel: string;
+  referrer?: Referrer;
 }) {
   const [photo, setPhoto] = React.useState<string>(member.photo ?? "");
   const [changed, setChanged] = React.useState(false);
@@ -118,6 +124,10 @@ export function MemberForm({
         <SelectField label="How did they hear about us?" name="source" defaultValue={member.source ?? "walk_in"} options={[{ value: "walk_in", label: "Walk-in" }, { value: "referral", label: "Referral" }, { value: "instagram", label: "Instagram" }, { value: "google", label: "Google" }, { value: "phone", label: "Phone call" }, { value: "website", label: "Website" }, { value: "justdial", label: "Justdial" }, { value: "other", label: "Other" }]} />
         {branches.length > 1 && <SelectField label="Home branch" name="branchId" defaultValue={member.branchId ?? ""} options={[{ value: "", label: "Default" }, ...branches.map((b) => ({ value: b.id, label: b.name }))]} />}
         <SelectField label="Assigned trainer" name="trainerId" defaultValue={member.trainerId ?? ""} options={[{ value: "", label: "None" }, ...trainers.map((t) => ({ value: t.id, label: t.name }))]} />
+        <div className="grid gap-1.5 sm:col-span-2 lg:col-span-1">
+          <Label>Referred by (existing member)</Label>
+          <MemberPicker name="referredBy" initial={referrer} excludeId={member.id} placeholder="Search the referring member" />
+        </div>
         <Field label="Emergency contact name" name="emergencyName" defaultValue={member.emergencyName} />
         <Field label="Emergency contact mobile" name="emergencyPhone" defaultValue={member.emergencyPhone} inputMode="tel" />
       </div>

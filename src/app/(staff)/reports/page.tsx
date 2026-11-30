@@ -189,7 +189,24 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             </table>
           )}
         </Section>
-        <Section title="Busy hours" description="Average check-ins, last 8 weeks" className="xl:col-span-2">
+        <Section title="Top referrers" description="Members who brought new members in this range" actions={<CsvLink href={csv("members")} />}>
+          {r.referrers.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No referrals recorded in this range.</p>
+          ) : (
+            <ul className="divide-y text-sm" data-testid="referrers">
+              {r.referrers.map((x) => (
+                <li key={x.id} className="flex justify-between py-1.5">
+                  <Link href={`/members/${x.id}`} className="hover:underline">
+                    {x.name}
+                  </Link>
+                  <span className="tabular">{x.count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-3 text-xs text-muted-foreground">Member list CSV (all members with plan and status) is the CSV link above.</p>
+        </Section>
+        <Section title="Busy hours" description="Average check-ins, last 8 weeks">
           <Heatmap grid={heat} />
         </Section>
         <Section title={`Churn risk (${churn.filter((c) => c.risk.level !== "low").length} at risk)`} className="xl:col-span-2" actions={<CsvLink href={csv("churn")} />}>

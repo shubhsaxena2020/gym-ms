@@ -2,6 +2,7 @@ import type { invoiceItems, invoices, payments } from "@/db/schema";
 import { formatINR, pct } from "@/lib/money";
 import { formatPhone } from "@/lib/phone";
 import { fmtDate } from "@/lib/time";
+import { UpiPay } from "./upi-pay";
 
 const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
 const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
@@ -127,7 +128,11 @@ export function InvoiceDocument({ inv, items, pays, member, gym, billing, branch
         </section>
       )}
       {inv.notes && <p className="mt-3 text-xs whitespace-pre-line text-muted-foreground">{inv.notes}</p>}
-      {billing.upiId && inv.total - inv.paid > 0 && <p className="mt-3 text-xs">Pay by UPI: {billing.upiId}</p>}
+      {billing.upiId && inv.total - inv.paid > 0 && inv.status !== "cancelled" && inv.status !== "refunded" && (
+        <div className="mt-4 border-t pt-3">
+          <UpiPay vpa={billing.upiId} payee={billing.legalName || gym.name} amountPaise={inv.total - inv.paid} note={inv.number} compact />
+        </div>
+      )}
       <footer className="mt-6 border-t pt-3 text-[11px] text-muted-foreground">{billing.invoiceFooter} · Computer-generated invoice.</footer>
     </article>
   );

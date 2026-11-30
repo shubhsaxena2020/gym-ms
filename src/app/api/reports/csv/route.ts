@@ -7,6 +7,7 @@ import { getUser } from "@/lib/auth";
 import { activeBranch } from "@/lib/branch";
 import { can } from "@/lib/permissions";
 import { churnList, reportData } from "@/server/stats";
+import { listMembers } from "@/server/members";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,14 @@ export async function GET(req: NextRequest) {
       .where(and(eq(ptSessions.status, "completed"), sql`(${ptSessions.completedAt} at time zone 'Asia/Kolkata')::date between ${from} and ${to}`))
       .orderBy(asc(users.name), asc(ptSessions.completedAt));
     rows = [["Trainer", "Date", "Member", "Commission (INR)"], ...r.map((x) => [x.trainer, x.date, x.member, rupees(x.commission)])];
+  } else if (kind === "members") {
+    const all: Awaited<ReturnType<typeof listMembers>>["rows"] = [];
+    for (let page = 1; page < 200; page++) {
+      const r = await listMembers(db, { branchId, page, pageSize: 500 });
+      all.push(...r.rows);
+      if (r.rows.length < 500) break;
+    }
+    rows = [["Member code", "Name", "Mobile", "Status", "Plan", "Ends", "Last visit", "Trainer", "Due (INR)"], ...all.map((m) => [m.code, m.name, m.phone, m.state, m.planName ?? "", m.endDate ?? "", m.lastVisit ?? "", m.trainerName ?? "", rupees(m.due)])];
   } else if (kind === "churn") {
     const r = await churnList(db, branchId);
     rows = [["Member code", "Member", "Risk score", "Level", "Reasons", "Suggested action", "Last visit", "Membership end"], ...r.map((c) => [c.code, c.name, c.risk.score, c.risk.level, c.risk.reasons.join("; "), c.risk.action, c.lastVisit ?? "", c.endDate ?? ""])];

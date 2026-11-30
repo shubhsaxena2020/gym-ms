@@ -63,6 +63,7 @@ const MemberSchema = z.object({
     .transform((v) => (v ? Number(v) : null))
     .refine((v) => v == null || (Number.isInteger(v) && v >= 90 && v <= 230), "Height in cm (90-230)"),
   source: z.enum(["walk_in", "referral", "instagram", "google", "phone", "website", "justdial", "other"]).default("walk_in"),
+  referredBy: z.union([z.literal(""), uuid]).default(""),
   branchId: z.union([z.literal(""), uuid]).default(""),
   trainerId: z.union([z.literal(""), uuid]).default(""),
   medicalNotes: z.string().trim().max(1000).default(""),
@@ -104,7 +105,8 @@ export async function createMemberAction(_: ActionState, fd: FormData): Promise<
         experience: input.experience,
         dietPref: input.dietPref,
         heightCm: input.heightCm,
-        source: input.source,
+        source: input.referredBy ? "referral" : input.source,
+        referredBy: input.referredBy || null,
         branchId: branchId || null,
         trainerId: input.trainerId || null,
         medicalNotes: input.medicalNotes,
@@ -142,7 +144,8 @@ export async function updateMemberAction(_: ActionState, fd: FormData): Promise<
       experience: input.experience,
       dietPref: input.dietPref,
       heightCm: input.heightCm,
-      source: input.source,
+      source: input.referredBy ? "referral" : input.source,
+      referredBy: input.referredBy && input.referredBy !== id ? input.referredBy : null,
       trainerId: input.trainerId || null,
       notes: input.notes,
     };

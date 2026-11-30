@@ -10,6 +10,7 @@ import { calorieTargets, DietSchema, dietTemplate, WorkoutSchema, workoutTemplat
 import { dietToText, textToDiet, textToWorkout, workoutToText } from "@/lib/fitness-text";
 import { displayKey, kioskToken, parseBiometricCsv, parseScan, verifyDisplayKey, verifyKioskToken } from "@/server/attendance";
 import { sessionCommission } from "@/server/pt";
+import { isValidVpa, upiLink } from "@/lib/upi";
 
 describe("membership period math (month ends, leap years, bonus)", () => {
   it.each([
@@ -192,6 +193,12 @@ describe("attendance helpers", () => {
     expect(rows[0].code).toBe("FBC-0001");
     expect(rows[0].at.toISOString()).toBe("2026-11-30T01:15:00.000Z");
     expect(parseScan("GMS:FBC-0007")).toBe("FBC-0007");
+  });
+  it("UPI deep links validate the VPA and amount", () => {
+    expect(upiLink({ vpa: "gym@okaxis", payee: "FBC Arena", amountPaise: 250050, note: "FBC/2026-27/0001" })).toBe("upi://pay?pa=gym%40okaxis&pn=FBC+Arena&am=2500.50&cu=INR&tn=FBC%2F2026-27%2F0001");
+    expect(upiLink({ vpa: "not a vpa", payee: "x", amountPaise: 100, note: "" })).toBeNull();
+    expect(upiLink({ vpa: "gym@okaxis", payee: "x", amountPaise: 0, note: "" })).toBeNull();
+    expect(isValidVpa("a@b")).toBe(false);
   });
   it("PT commission per session", () => {
     expect(sessionCommission(2000000, 36, 50)).toBe(27778);

@@ -121,8 +121,12 @@ export async function memberBundle(db: DB, id: string) {
     db.select({ n: sql<number>`count(*)::int` }).from(checkIns).where(eq(checkIns.memberId, id)),
   ]);
   if (!m) return null;
+  const [referrer, referrals] = await Promise.all([
+    m.referredBy ? db.select({ id: members.id, name: members.name, code: members.code, phone: members.phone }).from(members).where(eq(members.id, m.referredBy)).limit(1) : Promise.resolve([]),
+    db.select({ id: members.id, name: members.name, joinedOn: members.joinedOn }).from(members).where(and(eq(members.referredBy, id), sql`${members.deletedAt} is null`)),
+  ]);
   const freezes = ms.length ? await db.select().from(membershipFreezes).where(inArray(membershipFreezes.membershipId, ms.map((x) => x.id))).orderBy(desc(membershipFreezes.createdAt)) : [];
-  return { member: m, memberships: ms, freezes, invoices: inv, payments: pays, visits, measures, docs, plans, ptSessions: pts, bookings, visitCount: Number(visitCount[0]?.n ?? 0), status: memberStatus(ms) };
+  return { member: m, referrer: referrer[0] ?? null, referrals, memberships: ms, freezes, invoices: inv, payments: pays, visits, measures, docs, plans, ptSessions: pts, bookings, visitCount: Number(visitCount[0]?.n ?? 0), status: memberStatus(ms) };
 }
 
 export async function trainersList(db: DB) {

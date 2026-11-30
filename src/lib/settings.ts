@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/db";
+import { isValidVpa } from "./upi";
 import { settings } from "@/db/schema";
 
 /** Every gym-specific value lives here so the same build can be white-labelled for any gym. */
@@ -28,7 +29,7 @@ export const SETTINGS_SCHEMAS = {
     deskMaxDiscountPct: z.number().int().min(0).max(100),
     productTaxRateBp: z.number().int().min(0).max(2800),
     invoiceFooter: z.string().max(500),
-    upiId: z.string().max(80),
+    upiId: z.string().trim().max(80).refine((v) => !v || isValidVpa(v), "Enter a UPI ID like gymname@okaxis"),
   }),
   rules: z.object({
     minFreezeDays: z.number().int().min(1).max(90),

@@ -32,6 +32,10 @@ export default async function MemberProfile() {
           <SubmitButton>Save</SubmitButton>
         </ActionForm>
       </section>
+      <section className="rounded-2xl border bg-white p-4 text-sm">
+        <h2 className="font-semibold">Install on your phone</h2>
+        <p className="mt-1 text-muted-foreground">Android (Chrome): menu ⋮ → “Add to Home screen”. iPhone (Safari): Share → “Add to Home Screen”. It then opens like an app, already signed in.</p>
+      </section>
       <form action={logoutAction}>
         <button className="w-full rounded-2xl border bg-white p-3 text-sm font-medium text-red-700">Sign out</button>
       </form>

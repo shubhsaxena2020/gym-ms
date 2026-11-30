@@ -146,6 +146,8 @@ export async function seed(db: DB, opts: { today?: string } = {}) {
   }
   const M = await db.insert(s.members).values(memberRows).returning();
   counters.set("member_code", N);
+  // A few referral chains for the referral report.
+  for (const [idx, by] of [[7, 0], [14, 0], [21, 3], [28, 3], [35, 0]] as const) await db.execute(sql`update members set referred_by = ${M[by].id}, source = 'referral' where id = ${M[idx].id}`);
 
   const accessPlans = [plan("Monthly"), plan("Monthly"), plan("Quarterly"), plan("Quarterly"), plan("Half-Yearly"), plan("Half-Yearly"), plan("Yearly"), plan("Student")];
   type Ins<T extends { $inferInsert: unknown }> = T["$inferInsert"];

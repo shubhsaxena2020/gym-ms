@@ -11,6 +11,8 @@ import { StatusBadge } from "@/components/kit";
 import { memberStatus } from "@/server/memberships";
 import { personalQrPayload } from "@/server/attendance";
 import { PersonalQr } from "./personal-qr";
+import { getSettings } from "@/lib/settings";
+import { UpiPay } from "@/components/upi-pay";
 
 export default async function MemberHome() {
   const u = await requireMember("/m");
@@ -31,6 +33,7 @@ export default async function MemberHome() {
       .limit(1),
     db.select({ due: sql<number>`coalesce(sum(${invoices.total} - ${invoices.paid}),0)` }).from(invoices).where(and(eq(invoices.memberId, u.memberId), inArray(invoices.status, ["unpaid", "partial"]))),
   ]);
+  const cfg = await getSettings(db, ["billing", "gym"]);
   const st = memberStatus(ms, today);
   const pt = ms.filter((x) => x.category === "pt" && x.status === "active" && x.endDate >= today);
   const qr = await QRCode.toString(personalQrPayload(m.code), { type: "svg", margin: 1 });
@@ -116,9 +119,10 @@ export default async function MemberHome() {
       </Link>
       {due > 0 && (
         <Link href="/m/payments" className="block rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Balance due: <b>{formatINR(due)}</b> — pay at the desk or by UPI.
+          Balance due: <b>{formatINR(due)}</b> — pay at the desk{cfg.billing.upiId ? " or by UPI below" : ""}.
         </Link>
       )}
+      {due > 0 && cfg.billing.upiId && <UpiPay vpa={cfg.billing.upiId} payee={cfg.billing.legalName || cfg.gym.name} amountPaise={due} note={`${m.code} dues`} />}
       <p className="pt-2 text-center text-xs">
         <Link href="/m/profile" className="text-muted-foreground underline">
           Profile & password
