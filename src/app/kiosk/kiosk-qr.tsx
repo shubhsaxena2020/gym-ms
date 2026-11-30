@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-export function KioskQr({ branchId }: { branchId: string }) {
+export function KioskQr({ branchId, displayKey }: { branchId: string; displayKey?: string }) {
   const [svg, setSvg] = React.useState<string>("");
   const [left, setLeft] = React.useState(60);
   const [error, setError] = React.useState("");
@@ -11,7 +11,7 @@ export function KioskQr({ branchId }: { branchId: string }) {
     let alive = true;
     const load = async () => {
       try {
-        const r = await fetch(`/api/kiosk/qr?b=${branchId}`, { cache: "no-store" });
+        const r = await fetch(`/api/kiosk/qr?b=${branchId}${displayKey ? `&k=${displayKey}` : ""}`, { cache: "no-store" });
         if (!r.ok) throw new Error(String(r.status));
         const j = (await r.json()) as { svg: string; expiresInMs: number };
         if (!alive) return;
@@ -32,7 +32,7 @@ export function KioskQr({ branchId }: { branchId: string }) {
       clearTimeout(timer);
       clearInterval(tick);
     };
-  }, [branchId]);
+  }, [branchId, displayKey]);
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="size-[min(80vw,420px)] rounded-3xl bg-white p-5 shadow-2xl [&_svg]:size-full" data-testid="kiosk-qr" dangerouslySetInnerHTML={{ __html: svg }} />

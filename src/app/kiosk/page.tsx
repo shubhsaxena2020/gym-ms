@@ -5,6 +5,8 @@ import { branches } from "@/db/schema";
 import { requirePage } from "@/lib/auth";
 import { activeBranch } from "@/lib/branch";
 import { getSetting } from "@/lib/settings";
+import { can } from "@/lib/permissions";
+import { displayKey } from "@/server/attendance";
 import { KioskQr } from "./kiosk-qr";
 
 export const metadata: Metadata = { title: "Entrance QR" };
@@ -36,6 +38,15 @@ export default async function KioskPage({ searchParams }: { searchParams: Promis
           </select>
           <button className="rounded border border-zinc-700 px-2 py-1">Switch</button>
         </form>
+      )}
+      {branch && can(user.role, "attendance.checkin") && (
+        <details className="max-w-md text-center text-xs text-zinc-500">
+          <summary className="cursor-pointer">Entrance screen link (no login needed)</summary>
+          <p className="mt-2">Open this on the TV/tablet at the entrance. It only shows this rotating code, never member data.</p>
+          <a className="mt-1 block break-all text-zinc-300 underline" href={`/display?b=${branch.id}&k=${displayKey(branch.id)}`} data-testid="display-link">
+            /display?b={branch.id}&amp;k=…
+          </a>
+        </details>
       )}
       <p className="max-w-md text-center text-xs text-zinc-500">The code changes every minute, so it only works at the gym. First time? Ask the desk for your member-portal PIN.</p>
     </div>

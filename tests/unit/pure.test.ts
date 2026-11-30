@@ -8,7 +8,7 @@ import { can, PERMISSIONS } from "@/lib/permissions";
 import { churnRisk, leadScore } from "@/server/scoring";
 import { calorieTargets, DietSchema, dietTemplate, WorkoutSchema, workoutTemplate } from "@/server/fitness";
 import { dietToText, textToDiet, textToWorkout, workoutToText } from "@/lib/fitness-text";
-import { kioskToken, parseBiometricCsv, parseScan, verifyKioskToken } from "@/server/attendance";
+import { displayKey, kioskToken, parseBiometricCsv, parseScan, verifyDisplayKey, verifyKioskToken } from "@/server/attendance";
 import { sessionCommission } from "@/server/pt";
 
 describe("membership period math (month ends, leap years, bonus)", () => {
@@ -178,6 +178,13 @@ describe("attendance helpers", () => {
     expect(verifyKioskToken(b, token, t0 + 200_000)).toBe(false);
     expect(verifyKioskToken("00000000-0000-4000-8000-000000000002", token, t0)).toBe(false);
     expect(verifyKioskToken(b, "x".repeat(22), t0)).toBe(false);
+  });
+  it("display keys are per branch and tamper-proof", () => {
+    const a = "00000000-0000-4000-8000-00000000000a";
+    const b = "00000000-0000-4000-8000-00000000000b";
+    expect(verifyDisplayKey(a, displayKey(a))).toBe(true);
+    expect(verifyDisplayKey(b, displayKey(a))).toBe(false);
+    expect(verifyDisplayKey(a, "")).toBe(false);
   });
   it("parses biometric CSV in IST and personal QR scans", () => {
     const rows = parseBiometricCsv("code,time\nfbc-0001,2026-11-30 06:45\nbad line\nFBC-0002;2026-11-30T19:05");

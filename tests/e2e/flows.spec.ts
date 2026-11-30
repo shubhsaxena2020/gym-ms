@@ -132,6 +132,15 @@ test("entrance QR → member phone check-in", async ({ page, browser }) => {
   await login(phone, "member");
   await phone.goto(new URL(url).pathname + new URL(url).search);
   await expect(phone.getByTestId("qr-result")).toContainText(/checked in/i, { timeout: 30_000 });
+  // The login-free entrance display link shows the code; a wrong key is a 404.
+  const displayHref = await page.getByTestId("display-link").getAttribute("href");
+  const anon = await browser.newContext();
+  const tv = await anon.newPage();
+  await tv.goto(displayHref!);
+  await expect(tv.getByTestId("kiosk-qr").locator("svg")).toBeVisible();
+  const bad = await tv.goto(displayHref!.replace(/k=[^&]+/, "k=wrong"));
+  expect(bad?.status()).toBe(404);
+  await anon.close();
   // A tampered token is rejected.
   await phone.goto(new URL(url).pathname + new URL(url).search.replace(/t=[^&]+/, "t=AAAAAAAAAAAAAAAAAAAAAA"));
   await expect(phone.getByTestId("qr-result")).toContainText(/expired/);

@@ -18,6 +18,20 @@ export function kioskToken(branchId: string, now = Date.now()) {
   return { token: sign(branchId, w), expiresInMs: (w + 1) * WINDOW_MS - now };
 }
 
+/**
+ * Long-lived key for the entrance display link (/display?b=…&k=…) so the screen keeps working
+ * without a staff login. It only unlocks the rotating QR for that branch — no member data.
+ * Rotating AUTH_SECRET revokes every display link.
+ */
+export function displayKey(branchId: string) {
+  return createHmac("sha256", authSecret()).update(`display:${branchId}`).digest("base64url").slice(0, 32);
+}
+export function verifyDisplayKey(branchId: string, key: string) {
+  const a = Buffer.from(displayKey(branchId));
+  const b = Buffer.from(key || "");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export function verifyKioskToken(branchId: string, token: string, now = Date.now()): boolean {
   if (!token || token.length !== 22) return false;
   const w = Math.floor(now / WINDOW_MS);
