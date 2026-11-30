@@ -211,7 +211,21 @@ export async function closeForUpgrade(tx: Executor, membershipId: string, today 
   return { membership: m, credit };
 }
 
+/**
+ * Cancels memberships (refund/void/manual). If a cancelled membership was an upgrade, the plan it
+ * replaced is restored (end date = original end + net freeze days), so the member never loses both.
+ */
 export async function cancelMemberships(tx: Executor, ids: string[], note: string) {
   if (!ids.length) return;
-  await tx.update(memberships).set({ status: "cancelled", note }).where(inArray(memberships.id, ids));
+  const rows = await tx.update(memberships).set({ status: "cancelled", note }).where(inArray(memberships.id, ids)).returning({ upgradedFromId: memberships.upgradedFromId });
+  for (const r of rows) {
+    if (!r.upgradedFromId) continue;
+    const [old] = await tx.select().from(memberships).where(eq(memberships.id, r.upgradedFromId)).limit(1);
+    if (old?.status === "upgraded") {
+      await tx
+        .update(memberships)
+        .set({ status: "active", endDate: addDays(old.baseEndDate, old.freezeDaysUsed), note: "Restored after the upgrade was cancelled" })
+        .where(eq(memberships.id, old.id));
+    }
+  }
 }

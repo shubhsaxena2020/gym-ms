@@ -69,6 +69,13 @@ test("staff cannot open the member portal; members cannot call staff APIs", asyn
   expect(r.status()).toBe(403);
   const csv = await m.request.get("/api/reports/csv?kind=payments");
   expect(csv.status()).toBe(403);
+  // IDOR: another member's invoice id from the staff side must 404 in the portal.
+  await page.goto("/members?q=FBC-0002");
+  await page.getByTestId("members-table").getByRole("link").first().click();
+  await page.getByRole("link", { name: "Billing" }).last().click();
+  const href = await page.locator('a[href^="/billing/"]').filter({ hasText: /FBC\// }).first().getAttribute("href");
+  const other = await m.goto(`/m/payments/${href!.split("/").pop()}`);
+  expect(other?.status()).toBe(404);
   await ctx.close();
   expect(USERS.member.id).toBeTruthy();
 });

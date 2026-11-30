@@ -167,6 +167,10 @@ describe("freeze, transfer, upgrade", () => {
     expect(up.memberships[0].startDate).toBe(today);
     const [old] = await f.db.select().from(s.memberships).where(eq(s.memberships.id, ms.id));
     expect(old.status).toBe("upgraded");
+    // Cancelling the upgrade invoice restores the original plan.
+    await voidInvoice(f.db, { invoiceId: up.invoice.id, reason: "member changed mind" });
+    const [restored] = await f.db.select().from(s.memberships).where(eq(s.memberships.id, ms.id));
+    expect(restored).toMatchObject({ status: "active", endDate: ms.endDate });
   });
 
   it("remaining credit is pro-rata", () => {
