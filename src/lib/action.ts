@@ -1,5 +1,7 @@
 import { ZodError } from "zod";
 import { AuthzError } from "./auth";
+import { UserError } from "./errors";
+export { UserError };
 
 export type ActionState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string>; message?: string; data?: unknown };
 
@@ -21,8 +23,6 @@ export function toActionError(e: unknown): ActionState {
   return { error: "Something went wrong. Please try again." };
 }
 
-/** An expected, user-facing error. */
-export class UserError extends Error {}
 
 export function formObject(fd: FormData): Record<string, string> {
   const o: Record<string, string> = {};

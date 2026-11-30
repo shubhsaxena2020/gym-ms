@@ -130,3 +130,25 @@
     @apply font-sans;
     }
 }
+/* Gym branding: --brand / --brand-2 are set per gym from Settings (see staff layout). */
+:root {
+  --brand: #c2410c;
+  --brand-2: #0f766e;
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --ring: var(--brand);
+  --background: #f6f6f7;
+  --chart-1: var(--brand);
+  --chart-2: var(--brand-2);
+  --chart-3: #6366f1;
+  --chart-4: #eab308;
+  --chart-5: #64748b;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  @page { margin: 12mm; }
+}
