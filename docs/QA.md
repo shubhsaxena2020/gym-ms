@@ -51,4 +51,23 @@ Phases 4-7 (testing, bug hunt, comparison, re-test). Newest results at the top o
 |---|---|
 | Local production build (desktop) | Members 451 ms, Billing 195, Check-in 183, Leads 195, Classes 161, Dashboard 164 (click → heading visible, after warm-up) |
 | Local production build (Pixel 7) | 347 / 218 / 222 / 178 / 150 / 128 ms |
-| Unit suite | 71 tests; e2e 29 tests (CI: real Postgres) |
+| Production (Vercel bom1, demo mode, desktop) | Members 340 ms, Billing 239, Check-in 291, Leads 282, Classes 158, Dashboard 152 |
+| Production (Pixel 7) | 231 / 273 / 233 / 178 / 111 / 157 ms |
+
+## Test runs (latest)
+
+| Run | Result |
+|---|---|
+| Unit (Vitest, PGlite + real Postgres 16 in Docker) | **72 / 72 pass** |
+| CI — GitHub Actions (lint, typecheck, unit incl. real-Postgres races, migrate+seed twice, build, E2E desktop + mobile against **real Postgres**) | **green**; E2E **29 / 29** |
+| E2E local production build | **29 / 29** |
+| E2E against production https://gym-ms-iota.vercel.app (demo mode, 2026-11-30 12:40 IST) | **23 / 29**. All 6 failures are create-then-read flows hitting a *different* serverless instance, whose in-memory demo database does not have the new record (404 for a just-created member, new lead missing, settings change not visible), plus cold-start seeding on fresh instances exceeding timeouts. Not reproducible with a shared database (CI + local 29/29). Resolved by attaching Supabase; the full suite will then be re-run on production |
+| AI on production | AI Gateway refuses (needs a card on file). Every AI feature falls back as designed: rules answer "ask your data", template drafts for plans/messages, reason shown to the user and logged in AI activity |
+
+## Known limitations / open issues
+
+- Demo mode (no database attached) keeps data per server instance — fine for a click-through demo, not for real use. Attach Supabase.
+- AI Gateway needs the owner to add a card in Vercel for free credits; until then rule/template fallbacks are used.
+- WhatsApp sending is click-to-chat (staff press send); automatic sending needs the paid WhatsApp Business API.
+- No payment gateway (UPI QR + staff recording only); biometric devices via CSV import only.
+- GST default 5% (GST 2.0) for gym services must be confirmed by the gym's CA.
