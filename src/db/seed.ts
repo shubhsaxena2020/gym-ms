@@ -37,11 +37,42 @@ const FIRST_M = ["Aarav", "Vivaan", "Aditya", "Arjun", "Rohan", "Kabir", "Ishaan
 const FIRST_F = ["Ananya", "Diya", "Priya", "Sneha", "Pooja", "Neha", "Kavya", "Riya", "Shruti", "Aditi", "Megha", "Swati", "Nidhi", "Tanya", "Isha", "Komal", "Shalini", "Anjali"];
 const LAST = ["Sharma", "Verma", "Gupta", "Yadav", "Singh", "Mishra", "Tiwari", "Pandey", "Srivastava", "Agarwal", "Saxena", "Shukla", "Dwivedi", "Tripathi", "Kushwaha", "Rastogi", "Kapoor", "Chauhan", "Rajput", "Awasthi"];
 
+/** Deterministic UUID v4 stream (same ids on every demo instance, so links and sessions work everywhere). */
+function uuidStream(seed: number) {
+  const r = prng(seed);
+  return () => {
+    const b = Array.from({ length: 16 }, () => Math.floor(r() * 256));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    const h = b.map((x) => x.toString(16).padStart(2, "0")).join("");
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  };
+}
+
+/** Wraps db so every seeded row without an id gets the next deterministic id. */
+function withDeterministicIds(db: DB, uid: () => string): DB {
+  return new Proxy(db, {
+    get(target, prop, receiver) {
+      if (prop !== "insert") return Reflect.get(target, prop, receiver);
+      return (table: Parameters<DB["insert"]>[0]) => {
+        const builder = target.insert(table);
+        if (!("id" in table)) return builder;
+        const values = builder.values.bind(builder);
+        const add = (row: Record<string, unknown>) => ({ id: uid(), ...row });
+        (builder as unknown as { values: unknown }).values = (v: Record<string, unknown> | Record<string, unknown>[]) => values((Array.isArray(v) ? v.map(add) : add(v)) as never);
+        return builder;
+      };
+    },
+  });
+}
+
 async function chunked<T>(rows: T[], size: number, fn: (part: T[]) => Promise<unknown>) {
   for (let i = 0; i < rows.length; i += size) await fn(rows.slice(i, i + size));
 }
 
-export async function seed(db: DB, opts: { today?: string } = {}) {
+export async function seed(rawDb: DB, opts: { today?: string } = {}) {
+  const uid = uuidStream(4242);
+  const db = withDeterministicIds(rawDb, uid);
   const existing = await db.select({ id: s.users.id }).from(s.users).limit(1);
   if (existing.length) return { skipped: true };
   const today = opts.today ?? todayIST();
@@ -165,8 +196,8 @@ export async function seed(db: DB, opts: { today?: string } = {}) {
     const lines = [{ kind: p.category, description: `${p.name} (${start} to ${end})`, sac: p.sac, qty: 1, unitPrice: p.price, discount, taxRateBp: p.taxRateBp } as const];
     const all = opts.reg && p.registrationFee ? [...lines, { kind: "registration" as const, description: "Registration / admission fee", sac: p.sac, qty: 1, unitPrice: p.registrationFee, discount: 0, taxRateBp: p.taxRateBp }] : [...lines];
     const c = computeInvoice(all, { inclusive: true, gstRegistered: true });
-    const invoiceId = crypto.randomUUID();
-    const msId = crypto.randomUUID();
+    const invoiceId = uid();
+    const msId = uid();
     const payFraction = opts.payFraction ?? 1;
     const paid = payFraction >= 1 ? c.total : Math.round((c.total * payFraction) / 10000) * 10000;
     invRows.push({ id: invoiceId, number: invNo(date), memberId: m.id, branchId: m.branchId, date, subtotal: c.subtotal, discount: c.discount, taxable: c.taxable, cgst: c.cgst, sgst: c.sgst, total: c.total, paid, status: paid >= c.total ? "paid" : paid > 0 ? "partial" : "unpaid", gstin: billing.gstin, discountReason: discount ? pick(["Referral offer", "Festive offer", "Student ID"]) : "", createdBy: owner.id, createdAt: istInstant(date, "10:00") });

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
 import { and, eq, isNull } from "drizzle-orm";
-import { getDb } from "@/db";
+import { getDb, isDemoMode } from "@/db";
 import { userSessions, users } from "@/db/schema";
 import { timed } from "./perf";
 import { can, type Permission, type Role } from "./permissions";
@@ -88,12 +88,16 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
       .innerJoin(users, eq(users.id, userSessions.userId))
       .where(and(eq(userSessions.id, sid), eq(userSessions.userId, payload.sub), isNull(userSessions.revokedAt)))
       .limit(1);
-    const u = row?.u;
+    let u = row?.u;
+    // Demo mode: each serverless instance has its own in-memory DB, so a session row created on
+    // another instance is missing here. The signed token is still trusted for the same user
+    // (ids are deterministic in the demo seed). Never used with a real database.
+    if (!row && isDemoMode()) [u] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
     if (!u || !u.active || u.sessionVersion !== payload.v) {
       sessionCache.delete(sid);
       return null;
     }
-    if (Date.now() - row.lastSeenAt.getTime() > 5 * 60_000) {
+    if (row && Date.now() - row.lastSeenAt.getTime() > 5 * 60_000) {
       db.update(userSessions).set({ lastSeenAt: new Date() }).where(eq(userSessions.id, sid)).catch(() => {});
     }
     const user: SessionUser = { id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, branchId: u.branchId, memberId: u.memberId, sessionId: sid };

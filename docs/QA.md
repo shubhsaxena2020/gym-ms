@@ -28,3 +28,26 @@ Phases 4-7 (testing, bug hunt, comparison, re-test). Newest results at the top o
 | 8 | Review | Enquiry success message shown twice | Single message |
 | 9 | Review | Kiosk defaulted to the DEMO branch (alphabetical) | Oldest (main) branch first |
 | 10 | Review | AI status probe made a live AI call on page load (slow navigation) | Pages use cached/known status; probe only on real AI use |
+| 11 | Bug hunt | Entrance QR screen needed a staff login that expires after 12 h — the gym's screen would go blank daily | Login-free `/display?b=…&k=…` link signed per branch; it can only fetch the rotating QR (no member data); wrong key → 404 |
+| 12 | Bug hunt | Refunding/voiding an **upgrade** invoice cancelled the new plan but left the old one "upgraded" — member lost both | Cancelling an upgrade restores the previous plan (original end + net freeze days); unit-tested |
+| 13 | Bug hunt | A member could try another member's receipt URL | Already scoped by member id → 404; now covered by an E2E IDOR test |
+
+## Bug-hunt checklist (owner's list)
+
+| Area | How it was attacked | Result |
+|---|---|---|
+| Wrong roles | Forbidden-page sweep for desk/trainer/manager; members calling staff APIs; server actions all re-check permissions (`requirePerm`); desk can't see medical notes or revenue; trainers only complete their own clients' PT sessions and own classes' attendance | Pass |
+| Invalid input | Bad phones, 1-letter names, negative/over-precise rupees, discount > line, future expense dates, bad GSTIN, bad UPI ID, bad colours, SQL-injection string in search, CSV formula injection, oversized/forged uploads (magic bytes) | Rejected with field errors |
+| Concurrency | Real Postgres: 40 invoice numbers, 20 check-ins, 10 bookings for 2 seats, 6 payments for 3 dues, 20 PT completes for 12 sessions | Exactly-once / never over limit |
+| IST time zone | 23:50 IST check-in lands on the IST date; UTC-midnight boundary; FY boundary 31 Mar/1 Apr; class start times stored with +05:30 | Pass |
+| Renewals at month ends | 31 Jan + 1 month, leap-year Feb, 30 Jan, 31 Mar, year rollover, renewal stacking after current end | Pass |
+| Freeze math | Caps (days, count), minimum days, past start, early unfreeze returns unused days, cancel-before-start restores allowance, check-in blocked while frozen, transfer blocked while frozen | Pass |
+| Refunds | ≤ net paid, reason required, partial then full, full refund cancels memberships, void blocked while money is held, upgrade refund restores the old plan, day-close lock | Pass |
+
+## Performance
+
+| Where | Measurement |
+|---|---|
+| Local production build (desktop) | Members 451 ms, Billing 195, Check-in 183, Leads 195, Classes 161, Dashboard 164 (click → heading visible, after warm-up) |
+| Local production build (Pixel 7) | 347 / 218 / 222 / 178 / 150 / 128 ms |
+| Unit suite | 71 tests; e2e 29 tests (CI: real Postgres) |

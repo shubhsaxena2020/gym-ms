@@ -1,4 +1,5 @@
 import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
+import { createHash } from "node:crypto";
 import { nextCounter, type DB } from "@/db";
 import { classBookings, classSessions, classSlots, counters, memberships } from "@/db/schema";
 import { UserError } from "@/lib/action";
@@ -19,12 +20,18 @@ export async function ensureSessions(db: DB, days = 14, today = todayIST()) {
     const date = addDays(today, i);
     const wd = weekday(date);
     for (const s of slots.filter((x) => x.weekday === wd)) {
-      values.push({ classTypeId: s.classTypeId, slotId: s.id, branchId: s.branchId, trainerId: s.trainerId, date, startTime: s.startTime, startsAt: istInstant(date, s.startTime), capacity: s.capacity });
+      values.push({ id: sessionId(s.id, date), classTypeId: s.classTypeId, slotId: s.id, branchId: s.branchId, trainerId: s.trainerId, date, startTime: s.startTime, startsAt: istInstant(date, s.startTime), capacity: s.capacity });
     }
   }
   if (values.length) await db.insert(classSessions).values(values).onConflictDoNothing({ target: [classSessions.slotId, classSessions.date] });
   await nextCounter(db, key);
   return values.length;
+}
+
+/** Stable id per (slot, date) so every server instance agrees on the same class session. */
+function sessionId(slotId: string, date: string) {
+  const h = createHash("sha256").update(`${slotId}:${date}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${((parseInt(h[16], 16) & 0x3) | 0x8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
 /** Forces regeneration (after timetable edits). */

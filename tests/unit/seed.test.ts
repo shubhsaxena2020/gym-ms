@@ -18,4 +18,10 @@ describe("demo seed", () => {
     const dupNumbers = rowsOf(await db.execute(sql`select number from invoices group by number having count(*) > 1`));
     expect(dupNumbers.length).toBe(0);
   });
+  it("is deterministic across instances (same ids on every demo server)", async () => {
+    const [a, b] = await Promise.all([createTestDb(true), createTestDb(true)]);
+    const ids = async (db: Awaited<ReturnType<typeof createTestDb>>) =>
+      rowsOf<{ k: string }>(await db.execute(sql`select string_agg(id::text, ',' order by id) as k from (select id from users union all select id from members union all select id from invoices union all select id from leads union all select id from class_sessions union all select id from plans) x`))[0].k;
+    expect(await ids(a)).toBe(await ids(b));
+  });
 });
