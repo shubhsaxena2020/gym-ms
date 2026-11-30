@@ -116,3 +116,10 @@ export async function aiAnswer(question: string, stats: unknown): Promise<{ valu
   });
   return { value: text.trim(), outputText: text };
 }
+
+/** Status without a network call (for page renders): last probe/call result, else "configured". */
+export function aiKnownStatus(): AiStatus {
+  if (!aiConfigured()) return { ok: false, reason: "AI is not configured on this deployment (no AI Gateway credentials). Template drafts are shown instead." };
+  if (statusCache && statusCache.until > Date.now()) return statusCache.value;
+  return { ok: true, reason: "" };
+}

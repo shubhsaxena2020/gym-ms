@@ -147,6 +147,8 @@ export const isDemoPhone = (p: string) => p.startsWith("90000") || p.startsWith(
 
 export function Avatar({ name, photo, size = 40 }: { name: string; photo?: string | null; size?: number }) {
   const ini = name
+    .replace(/\(.*?\)/g, "")
+    .replace(/[^\p{L}\s]/gu, "")
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)

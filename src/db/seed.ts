@@ -160,7 +160,7 @@ export async function seed(db: DB, opts: { today?: string } = {}) {
     const invoiceId = crypto.randomUUID();
     const msId = crypto.randomUUID();
     const payFraction = opts.payFraction ?? 1;
-    const paid = payFraction >= 1 ? c.total : Math.round((c.total * payFraction) / 10000) * 100;
+    const paid = payFraction >= 1 ? c.total : Math.round((c.total * payFraction) / 10000) * 10000;
     invRows.push({ id: invoiceId, number: invNo(date), memberId: m.id, branchId: m.branchId, date, subtotal: c.subtotal, discount: c.discount, taxable: c.taxable, cgst: c.cgst, sgst: c.sgst, total: c.total, paid, status: paid >= c.total ? "paid" : paid > 0 ? "partial" : "unpaid", gstin: billing.gstin, discountReason: discount ? pick(["Referral offer", "Festive offer", "Student ID"]) : "", createdBy: owner.id, createdAt: istInstant(date, "10:00") });
     c.lines.forEach((l, idx) => itemRows.push({ invoiceId, kind: l.kind, refId: idx === 0 ? msId : null, description: l.description, sac: l.sac ?? "", qty: 1, unitPrice: l.unitPrice, discount: l.discount, taxRateBp: l.taxRateBp, taxable: l.taxable, tax: l.tax, total: l.total }));
     const trainer = opts.trainerId ? trainers.find((t) => t.id === opts.trainerId) : null;
