@@ -65,11 +65,16 @@ With a real Postgres: `DATABASE_URL=postgres://… npm run db:migrate && npm run
 
 No DB variables = **demo mode** (in-memory, resets on cold start, per server instance — fine for a demo, not for real data).
 
+## Database
+
+- **Live now:** a free **Prisma Postgres** (Singapore, created with `npx create-db`), migrated and seeded with DEMO data and **claimed** into the owner's free Prisma workspace on 3 Dec 2026, so it does not expire. Vercel production uses it through `DATABASE_URL`; `/api/health` reports `"db":"postgres"`. Connection details are in the git-ignored `.env.db`.
+- **Optional later move:** Supabase in Mumbai (owner step 1 below). After connecting it, remove `DATABASE_URL` from Vercel so `POSTGRES_URL` is used, migrate, seed and redeploy.
+
 ## What the owner must do
 
 See [docs/QA.md → Owner steps](docs/QA.md#owner-steps) for the current status. In short:
 
-1. **Create the Supabase database** (free plan): Vercel dashboard → project **gym-ms** → **Storage** tab → **Create Database** → **Supabase** → region **Mumbai (ap-south-1)** → plan **Free** → environments: Production, Preview, Development → **Create** / **Connect**. This adds `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING` etc. to the project. Nothing else is needed: the migration, seed, production switch and redeploy are done from this repo (`npm run db:migrate && npm run db:seed`, then `vercel deploy --prod`).
+1. **(Optional) Move to Supabase** (free plan; the claimed Prisma database already works): Vercel dashboard → project **gym-ms** → **Storage** tab → **Create Database** → **Supabase** → region **Mumbai (ap-south-1)** → plan **Free** → environments: Production, Preview, Development → **Create** / **Connect**. This adds `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING` etc. to the project. Nothing else is needed: the migration, seed, production switch and redeploy are done from this repo (`npm run db:migrate && npm run db:seed`, then `vercel deploy --prod`).
 2. **AI (optional)**: Vercel → AI Gateway. Free monthly credits usually need a card on file, which was not added. Until then every AI button shows a clear message and uses templates/rules.
 3. **Entrance screen**: on the TV/tablet at the door, open Entrance QR → "Entrance screen link (no login needed)" once and bookmark it. It keeps working without a staff login and shows only the rotating code.
 4. **Before real members**: set your GSTIN/legal name and confirm the GST rate with your CA (Settings → Billing & GST; default 5% inclusive, SAC 999723), add your UPI ID (members then see a "Pay by UPI" QR for dues), check plans and freeze/transfer rules. Start from an empty database: `npm run db:migrate`, then `OWNER_NAME=… OWNER_EMAIL=… OWNER_PHONE=… OWNER_PASSWORD=… BRANCH_NAME=… npx tsx scripts/bootstrap.ts` (creates settings, one branch and your owner login; refuses to run if users exist), and remove `SHOW_DEMO_BANNER`.
