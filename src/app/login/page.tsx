@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="text-4xl leading-tight font-semibold tracking-tight">{gym.tagline}</p>
           <p className="mt-4 max-w-md text-zinc-400">Members, renewals, GST billing, QR check-in, classes, personal training and leads — in one place, on any phone.</p>
         </div>
-        <p className="relative text-xs text-zinc-500">{gym.address}</p>
+        <p className="relative text-xs text-zinc-400">{gym.address}</p>
       </div>
       <div className="flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm">

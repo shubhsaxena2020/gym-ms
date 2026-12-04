@@ -117,7 +117,7 @@ export function Field({ label, name, hint, className, required, ...input }: Fiel
       </Label>
       <Input id={id} name={name} required={required} aria-invalid={Boolean(err)} aria-describedby={err ? `${id}-err` : hint ? `${id}-hint` : undefined} {...input} />
       {err ? (
-        <p id={`${id}-err`} className="text-xs text-red-600">
+        <p id={`${id}-err`} role="alert" className="text-xs text-red-600">
           {err}
         </p>
       ) : hint ? (
@@ -139,8 +139,8 @@ export function TextField({ label, name, hint, className, required, ...rest }: {
         {label}
         {required && <span className="text-red-600" aria-hidden> *</span>}
       </Label>
-      <Textarea id={id} name={name} required={required} aria-invalid={Boolean(err)} {...rest} />
-      {err ? <p className="text-xs text-red-600">{err}</p> : hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      <Textarea id={id} name={name} required={required} aria-invalid={Boolean(err)} aria-describedby={err ? `${id}-err` : hint ? `${id}-hint` : undefined} {...rest} />
+      {err ? <p id={`${id}-err`} role="alert" className="text-xs text-red-600">{err}</p> : hint ? <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -164,14 +164,14 @@ export function SelectField({
         {label}
         {required && <span className="text-red-600" aria-hidden> *</span>}
       </Label>
-      <NativeSelect id={id} name={name} required={required} aria-invalid={Boolean(err)} {...rest}>
+      <NativeSelect id={id} name={name} required={required} aria-invalid={Boolean(err)} aria-describedby={err ? `${id}-err` : hint ? `${id}-hint` : undefined} {...rest}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
       </NativeSelect>
-      {err ? <p className="text-xs text-red-600">{err}</p> : hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {err ? <p id={`${id}-err`} role="alert" className="text-xs text-red-600">{err}</p> : hint ? <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

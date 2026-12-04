@@ -84,7 +84,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           </form>
         </div>
       </div>
-      <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Status filter">
+      <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Status filter">
         <Link href={qs({ status: undefined, page: undefined })} className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${!sp.status ? "border-zinc-900 bg-zinc-900 text-white" : "bg-white hover:bg-zinc-50"}`}>
           All · {totalAll}
         </Link>

@@ -24,7 +24,7 @@ export default async function DisplayPage({ searchParams }: { searchParams: Prom
         <p className="mt-2 text-zinc-400">Scan with your phone camera to check in</p>
       </div>
       <KioskQr branchId={branch.id} displayKey={sp.k} />
-      <p className="max-w-md text-center text-xs text-zinc-500">The code changes every minute. First time? Ask the desk for your member-portal PIN.</p>
+      <p className="max-w-md text-center text-xs text-zinc-400">The code changes every minute. First time? Ask the desk for your member-portal PIN.</p>
     </div>
   );
 }

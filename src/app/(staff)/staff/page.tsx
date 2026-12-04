@@ -28,8 +28,8 @@ export default async function StaffPage() {
       <Section title={`Team (${list.length})`}>
         <ul className="divide-y" data-testid="staff-list">
           {list.map((u) => (
-            <li key={u.id} className="py-3">
-              <details>
+            <li key={u.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
+              <details className="min-w-0 flex-1">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
                   <span>
                     <span className="font-medium">{u.name}</span> <StatusBadge status={u.active ? "active" : "cancelled"} label={ROLE_LABEL[u.role]} />
@@ -38,12 +38,6 @@ export default async function StaffPage() {
                       {u.role === "trainer" ? ` · PT commission ${u.commissionPct}%` : ""} · last login {u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : "never"}
                     </span>
                   </span>
-                  {u.id !== me.id && (u.role !== "owner" || me.role === "owner") && (
-                    <span className="flex gap-1.5">
-                      <InlineAction action={staffStatusAction} fields={{ id: u.id, op: "reset" }} label="Reset password" confirm="Generate a new temporary password?" />
-                      <InlineAction action={staffStatusAction} fields={{ id: u.id, op: u.active ? "deactivate" : "activate" }} label={u.active ? "Deactivate" : "Activate"} variant={u.active ? "ghost" : "outline"} confirm={u.active ? "Deactivate and sign out this person?" : undefined} />
-                    </span>
-                  )}
                 </summary>
                 {(u.role !== "owner" || me.role === "owner") && (
                   <ActionForm action={saveStaffAction} className="mt-3 grid items-end gap-3 rounded-lg bg-zinc-50 p-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -59,6 +53,12 @@ export default async function StaffPage() {
                   </ActionForm>
                 )}
               </details>
+              {u.id !== me.id && (u.role !== "owner" || me.role === "owner") && (
+                <span className="flex gap-1.5">
+                  <InlineAction action={staffStatusAction} fields={{ id: u.id, op: "reset" }} label="Reset password" confirm="Generate a new temporary password?" />
+                  <InlineAction action={staffStatusAction} fields={{ id: u.id, op: u.active ? "deactivate" : "activate" }} label={u.active ? "Deactivate" : "Activate"} variant={u.active ? "ghost" : "outline"} confirm={u.active ? "Deactivate and sign out this person?" : undefined} />
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -75,7 +75,7 @@ export default async function StaffPage() {
         </ActionForm>
       </Section>
       <Section title="What each role can do">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label="Role permissions" tabIndex={0}>
           <table className="w-full text-xs">
             <thead className="text-left text-muted-foreground">
               <tr>

@@ -273,8 +273,8 @@ export function Pos({
               <dt>Total</dt>
               <dd data-testid="pos-total">{formatINR(total)}</dd>
             </div>
-            {billing.gstRegistered && <p className="text-xs text-muted-foreground">{billing.inclusive ? "Prices include GST." : "GST added on top of prices."}</p>}
           </dl>
+          {billing.gstRegistered && <p className="mt-1.5 text-xs text-muted-foreground">{billing.inclusive ? "Prices include GST." : "GST added on top of prices."}</p>}
         </section>
         <section className="rounded-xl border bg-white p-4">
           <h2 className="mb-3 text-sm font-semibold">Payment now</h2>

@@ -40,7 +40,7 @@ export default async function KioskPage({ searchParams }: { searchParams: Promis
         </form>
       )}
       {branch && can(user.role, "attendance.checkin") && (
-        <details className="max-w-md text-center text-xs text-zinc-500">
+        <details className="max-w-md text-center text-xs text-zinc-400">
           <summary className="cursor-pointer">Entrance screen link (no login needed)</summary>
           <p className="mt-2">Open this on the TV/tablet at the entrance. It only shows this rotating code, never member data.</p>
           <a className="mt-1 block break-all text-zinc-300 underline" href={`/display?b=${branch.id}&k=${displayKey(branch.id)}`} data-testid="display-link">
@@ -48,7 +48,7 @@ export default async function KioskPage({ searchParams }: { searchParams: Promis
           </a>
         </details>
       )}
-      <p className="max-w-md text-center text-xs text-zinc-500">The code changes every minute, so it only works at the gym. First time? Ask the desk for your member-portal PIN.</p>
+      <p className="max-w-md text-center text-xs text-zinc-400">The code changes every minute, so it only works at the gym. First time? Ask the desk for your member-portal PIN.</p>
     </div>
   );
 }
