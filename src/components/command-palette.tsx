@@ -3,7 +3,7 @@
 import { Command } from "cmdk";
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type PaletteItem = { id: string; label: string; href: string; key?: string };
 export type PaletteGroup = { heading: string; items: PaletteItem[] };
@@ -13,6 +13,18 @@ export function CommandPalette({ groups }: { groups: PaletteGroup[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const returnTo = useRef<HTMLElement | null>(null);
+
+  // Remember what had focus when the palette opened and give it back on close.
+  useEffect(() => {
+    if (open) {
+      returnTo.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+      return;
+    }
+    const el = returnTo.current;
+    returnTo.current = null;
+    if (el?.isConnected) requestAnimationFrame(() => el.focus());
+  }, [open]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -49,9 +61,9 @@ export function CommandPalette({ groups }: { groups: PaletteGroup[] }) {
         type="button"
         onClick={() => setOpen(true)}
         className="no-print inline-flex h-8 items-center gap-2 rounded-md border border-zinc-300 bg-white px-2.5 text-[13px] text-zinc-600 hover:bg-zinc-50"
-        aria-label="Open command palette"
       >
         <Search className="h-3.5 w-3.5" aria-hidden />
+        <span className="sr-only">Open command palette:</span>
         <span className="hidden sm:inline">Search</span>
         <kbd className="rounded border border-zinc-200 px-1 font-mono text-[11px] text-zinc-600">Ctrl K</kbd>
       </button>

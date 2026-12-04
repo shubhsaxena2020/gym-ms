@@ -96,21 +96,33 @@ function Brand({ name, tagline }: { name: string; tagline: string }) {
 
 export function SideNav({ items, gymName, tagline }: { items: NavItem[]; gymName: string; tagline: string }) {
   const [open, setOpen] = React.useState(false);
+  const openBtn = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        openBtn.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <>
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-zinc-950 lg:flex">
         <Brand name={gymName} tagline={tagline} />
         <Links items={items} />
       </aside>
-      <button type="button" className="no-print fixed top-3.5 left-3 z-40 rounded-lg p-2 text-zinc-700 hover:bg-zinc-100 lg:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
-        <Menu className="size-5" />
+      <button ref={openBtn} type="button" className="no-print fixed top-3.5 left-3 z-40 rounded-lg p-2 text-zinc-700 hover:bg-zinc-100 lg:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+        <Menu className="size-5" aria-hidden />
       </button>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-zinc-950 shadow-xl">
-            <button type="button" className="absolute top-4 right-3 rounded-lg p-1.5 text-zinc-400 hover:bg-white/10" aria-label="Close menu" onClick={() => setOpen(false)}>
-              <X className="size-5" />
+            <button type="button" className="absolute top-4 right-3 rounded-lg p-1.5 text-zinc-400 hover:bg-white/10" aria-label="Close menu" autoFocus onClick={() => { setOpen(false); openBtn.current?.focus(); }}>
+              <X className="size-5" aria-hidden />
             </button>
             <Brand name={gymName} tagline={tagline} />
             <Links items={items} onNavigate={() => setOpen(false)} />

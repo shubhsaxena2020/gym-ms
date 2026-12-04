@@ -47,6 +47,9 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   ];
   return (
     <div style={{ ["--brand" as string]: gym.primaryColor, ["--brand-2" as string]: gym.accentColor }}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-zinc-900 focus:shadow">
+        Skip to main content
+      </a>
       <SideNav items={items} gymName={gym.shortName} tagline={gym.tagline} />
       <div className="lg:pl-60">
         {isDemoMode() ? (
@@ -69,8 +72,9 @@ export default async function StaffLayout({ children }: { children: React.ReactN
           </div>
           <div className="flex items-center gap-1">
             <CommandPalette groups={palette} />
-            <Link href="/account" className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-zinc-50" aria-label="My account">
+            <Link href="/account" className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-zinc-50">
               <Avatar name={user.name} size={32} />
+              <span className="sr-only">My account:</span>
               <span className="hidden leading-tight sm:block">
                 <span className="block max-w-[180px] truncate text-sm font-medium text-zinc-800" data-testid="current-user">
                   {user.name}
@@ -82,13 +86,13 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             </Link>
             <form action={logoutAction}>
               <button className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100" aria-label="Sign out">
-                <LogOut className="size-4" />
+                <LogOut className="size-4" aria-hidden />
                 <span className="hidden sm:inline">Sign out</span>
               </button>
             </form>
           </div>
         </header>
-        <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto outline-none max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
