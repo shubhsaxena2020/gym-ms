@@ -13,7 +13,7 @@ import { addDays, fmtDate, istInstant, istTime, todayIST } from "@/lib/time";
 import { quickActionsFor } from "@/lib/quick-actions";
 import { Meter } from "@/components/charts";
 import { StatusBadge } from "@/components/kit";
-import { ActionBar, AttentionList, DCard, Fold, KpiCard, primaryBtn, QuickLinks, secondaryBtn, SectionTitle, TrendChart, type AttentionRow } from "@/components/dashboard-kit";
+import { ActionBar, AttentionList, DCard, Fold, KpiCard, PrimaryCta, QuickLinks, secondaryBtn, SectionTitle, TrendChart, type AttentionRow } from "@/components/dashboard-kit";
 import { WaButton } from "@/components/wa";
 import { churnList, dashboardStats } from "@/server/stats";
 
@@ -56,6 +56,13 @@ export default async function DashboardPage() {
   const points = series.map((d) => ({ x: shortDate(d.date), y: d.value }));
   const actions = quickActionsFor(user.role);
   const primary = actions[0];
+  // Stake shown on CTA hover: only numbers this page already loads, already role-scoped. No number, no stake.
+  const stake =
+    primary?.id === "new-member" && s.newMembersMonth > 0
+      ? `New member · ${s.newMembersMonth} joined this month`
+      : primary?.id === "my-pt" && myPt.length > 0
+        ? `Personal training · ${myPt.length} session${myPt.length === 1 ? "" : "s"} today`
+        : undefined;
   const secondaryActions = actions.slice(1, 4);
   const attention: AttentionRow[] = [
     ...(showMoney && s.dues > 0 ? [{ key: "dues", label: `${s.duesCount} invoice${s.duesCount === 1 ? "" : "s"} with dues pending`, meta: formatINR(s.dues), bad: true, href: "/billing?status=due" }] : []),
@@ -81,7 +88,7 @@ export default async function DashboardPage() {
         secondary={secondaryActions.map((a) => (
           <Link key={a.id} href={a.href} className={secondaryBtn}>{a.label}</Link>
         ))}
-        primary={primary && <Link href={primary.href} className={primaryBtn}>{primary.label}</Link>}
+        primary={primary && <PrimaryCta href={primary.href} label={primary.label} stake={stake} />}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

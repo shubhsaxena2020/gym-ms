@@ -141,3 +141,13 @@ export function ActionBar({ title, subtitle, secondary, primary }: { title: stri
 
 export const secondaryBtn = "inline-flex h-9 items-center rounded-md border border-zinc-300 bg-white px-3 text-[13px] font-medium text-zinc-800 hover:bg-zinc-50";
 export const primaryBtn = "inline-flex h-9 items-center rounded-md bg-[var(--brand)] px-3.5 text-[13px] font-medium text-white hover:brightness-110";
+
+/** The primary CTA. At rest it shows its label; on hover or keyboard focus it swaps to the concrete stake ("New member · 12 joined this month"). The accessible name stays the plain label (stake is in the title). */
+export function PrimaryCta({ href, label, stake }: { href: string; label: string; stake?: string }) {
+  return (
+    <Link href={href} prefetch={false} aria-label={label} title={stake} className={cn(primaryBtn, "group")} data-testid="primary-cta">
+      <span className={stake ? "group-hover:hidden group-focus-visible:hidden" : undefined}>{label}</span>
+      {stake && <span className="hidden group-hover:inline group-focus-visible:inline">{stake}</span>}
+    </Link>
+  );
+}
