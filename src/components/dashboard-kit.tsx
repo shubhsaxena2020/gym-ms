@@ -142,12 +142,24 @@ export function ActionBar({ title, subtitle, secondary, primary }: { title: stri
 export const secondaryBtn = "inline-flex h-9 items-center rounded-md border border-zinc-300 bg-white px-3 text-[13px] font-medium text-zinc-800 hover:bg-zinc-50";
 export const primaryBtn = "inline-flex h-9 items-center rounded-md bg-[var(--brand)] px-3.5 text-[13px] font-medium text-white hover:brightness-110";
 
-/** The primary CTA. At rest it shows its label; on hover or keyboard focus it swaps to the concrete stake ("New member · 12 joined this month"). The accessible name stays the plain label (stake is in the title). */
+/** The one primary CTA. The visible label is always the start of the accessible name. A `stake` ("5 joined this month") is always in the DOM inside the link so screen readers hear it, and is shown visually on hover or keyboard focus (lg and up). Below lg there is no hover, so the same text is shown as a small aria-hidden caption under the button. No aria-label: it would hide the stake and break label-in-name (WCAG 2.5.3). */
 export function PrimaryCta({ href, label, stake }: { href: string; label: string; stake?: string }) {
   return (
-    <Link href={href} prefetch={false} aria-label={label} title={stake} className={cn(primaryBtn, "group")} data-testid="primary-cta">
-      <span className={stake ? "group-hover:hidden group-focus-visible:hidden" : undefined}>{label}</span>
-      {stake && <span className="hidden group-hover:inline group-focus-visible:inline">{stake}</span>}
-    </Link>
+    <div className="flex flex-col items-end gap-1 max-lg:items-stretch">
+      <Link href={href} prefetch={false} className={cn(primaryBtn, "group relative")} data-testid="primary-cta">
+        <span>{label}</span>
+        {stake && (
+          <span data-testid="primary-cta-stake" className="sr-only whitespace-pre lg:group-hover:not-sr-only lg:group-focus-visible:not-sr-only">
+            {" · "}
+            {stake}
+          </span>
+        )}
+      </Link>
+      {stake && (
+        <span aria-hidden data-testid="primary-cta-caption" className="text-center text-[11px] text-muted-foreground lg:hidden">
+          {stake}
+        </span>
+      )}
+    </div>
   );
 }

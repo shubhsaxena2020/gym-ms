@@ -59,9 +59,9 @@ export default async function DashboardPage() {
   // Stake shown on CTA hover: only numbers this page already loads, already role-scoped. No number, no stake.
   const stake =
     primary?.id === "new-member" && s.newMembersMonth > 0
-      ? `New member · ${s.newMembersMonth} joined this month`
+      ? `${s.newMembersMonth} joined this month`
       : primary?.id === "my-pt" && myPt.length > 0
-        ? `Personal training · ${myPt.length} session${myPt.length === 1 ? "" : "s"} today`
+        ? `${myPt.length} session${myPt.length === 1 ? "" : "s"} today`
         : undefined;
   const secondaryActions = actions.slice(1, 4);
   const attention: AttentionRow[] = [

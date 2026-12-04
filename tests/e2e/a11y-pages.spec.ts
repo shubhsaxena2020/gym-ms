@@ -182,7 +182,7 @@ test.describe("dialogs and menus", () => {
 });
 
 test.describe("primary CTA stake", () => {
-  test("hover or focus reveals the stake; the accessible name stays the visible label", async ({ page }) => {
+  test("hover or focus reveals the stake; the accessible name starts with the visible label and includes the stake", async ({ page }) => {
     // A member created now guarantees "joined this month" is non-zero in the demo database.
     const u = uniq();
     await login(page, "owner");
@@ -193,32 +193,30 @@ test.describe("primary CTA stake", () => {
     await expect(page.getByTestId("member-name")).toHaveText(u.name, { timeout: 30_000 });
     await page.goto("/dashboard");
     const cta = page.getByTestId("primary-cta");
-    const [label, stakeText] = [cta.locator("span").nth(0), cta.locator("span").nth(1)];
-    await expect(label).toBeVisible();
-    await expect(stakeText).toBeHidden();
-    await expect(cta).toHaveAccessibleName("New member");
-    const stake = await cta.getAttribute("title");
-    expect(stake, "owner stake").toMatch(/^New member · \d+ joined this month$/);
+    const stakeText = page.getByTestId("primary-cta-stake");
+    // label-in-name (WCAG 2.5.3): the name starts with the visible label and carries the stake for screen readers
+    await expect(cta).toHaveAccessibleName(/^New member · \d+ joined this month$/);
+    expect((await stakeText.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
     await cta.hover();
-    await expect(stakeText).toBeVisible();
-    await expect(stakeText).toHaveText(stake!);
-    await expect(label).toBeHidden();
-    await expect(cta).toHaveAccessibleName("New member");
+    await expect.poll(async () => (await stakeText.boundingBox())?.width ?? 0).toBeGreaterThan(20);
+    await expect(cta).toContainText(/^New member · \d+ joined this month$/);
     await page.mouse.move(0, 0);
-    await expect(label).toBeVisible();
+    await expect.poll(async () => (await stakeText.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
     await cta.focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
     await expect(cta).toBeFocused();
-    await expect(stakeText).toBeVisible();
+    await expect.poll(async () => (await stakeText.boundingBox())?.width ?? 0).toBeGreaterThan(20);
+    // phones: no hover, so the stake is an always-visible caption (aria-hidden, the name already has it)
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByTestId("primary-cta-caption")).toBeVisible();
+    await expect(page.getByTestId("primary-cta-caption")).toHaveText(/^\d+ joined this month$/);
   });
 
   test("trainer stake is their own PT sessions today, or none", async ({ page }) => {
     await login(page, "trainer");
     await page.goto("/dashboard");
     const cta = page.getByTestId("primary-cta");
-    await expect(cta).toHaveAccessibleName("Personal training");
-    const stake = await cta.getAttribute("title");
-    if (stake) expect(stake).toMatch(/^Personal training · \d+ sessions? today$/);
+    await expect(cta).toHaveAccessibleName(/^Personal training( · \d+ sessions? today)?$/);
   });
 });
