@@ -76,7 +76,7 @@ export function CommandPalette({ groups }: { groups: PaletteGroup[] }) {
         label="Command palette"
         onKeyDown={onKeyDown}
         overlayClassName="fixed inset-0 z-50 bg-zinc-900/40"
-        contentClassName="fixed left-1/2 top-[15%] z-50 w-[calc(100vw-2rem)] max-w-lg -tranzinc-x-1/2 overflow-hidden rounded-xl border border-zinc-200 bg-white"
+        contentClassName="fixed left-1/2 top-[15%] z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-xl border border-zinc-200 bg-white"
       >
         <Command.Input value={q} onValueChange={setQ} placeholder="Search pages and actions…" className="h-12 w-full border-b border-zinc-200 px-4 text-sm text-zinc-900 outline-none placeholder:text-zinc-500" />
         <Command.List className="max-h-80 overflow-y-auto p-2 text-sm">
