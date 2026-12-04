@@ -11,11 +11,13 @@ import { BranchSwitcher, SideNav, type NavItem } from "@/components/nav";
 import { logoutAction, switchBranchAction } from "@/actions/session";
 import { Avatar } from "@/components/kit";
 import { fmtDate, todayIST } from "@/lib/time";
+import { CommandPalette, type PaletteGroup } from "@/components/command-palette";
+import { quickActionsFor } from "@/lib/quick-actions";
 
-const NAV: { href: string; label: string; icon: NavItem["icon"]; perm: Permission; group: string }[] = [
+const NAV: { href: string; label: string; icon: NavItem["icon"]; perm: Permission; group: string; secondary?: boolean; pinned?: boolean }[] = [
   { href: "/dashboard", label: "Dashboard", icon: "dashboard", perm: "dashboard.view", group: "Today" },
   { href: "/attendance", label: "Check-in desk", icon: "attendance", perm: "attendance.view", group: "Today" },
-  { href: "/kiosk", label: "Entrance QR", icon: "kiosk", perm: "attendance.checkin", group: "Today" },
+  { href: "/kiosk", label: "Entrance QR", icon: "kiosk", perm: "attendance.checkin", group: "Today", secondary: true },
   { href: "/members", label: "Members", icon: "members", perm: "members.view", group: "Today" },
   { href: "/billing", label: "Billing", icon: "billing", perm: "billing.view", group: "Today" },
   { href: "/leads", label: "Leads", icon: "leads", perm: "leads.view", group: "Today" },
@@ -23,11 +25,11 @@ const NAV: { href: string; label: string; icon: NavItem["icon"]; perm: Permissio
   { href: "/pt", label: "Personal training", icon: "pt", perm: "pt.view", group: "Training" },
   { href: "/messages", label: "WhatsApp", icon: "messages", perm: "messages.send", group: "Grow" },
   { href: "/reports", label: "Reports", icon: "reports", perm: "reports.view", group: "Grow" },
-  { href: "/ai", label: "AI assistant", icon: "ai", perm: "ai.analytics", group: "Grow" },
-  { href: "/expenses", label: "Expenses", icon: "expenses", perm: "expenses.add", group: "Admin" },
-  { href: "/staff", label: "Staff & roles", icon: "staff", perm: "staff.manage", group: "Admin" },
-  { href: "/settings", label: "Settings", icon: "settings", perm: "settings.plans", group: "Admin" },
-  { href: "/audit", label: "Audit log", icon: "audit", perm: "audit.view", group: "Admin" },
+  { href: "/ai", label: "AI assistant", icon: "ai", perm: "ai.analytics", group: "Grow", secondary: true },
+  { href: "/expenses", label: "Expenses", icon: "expenses", perm: "expenses.add", group: "Admin", secondary: true },
+  { href: "/staff", label: "Staff & roles", icon: "staff", perm: "staff.manage", group: "Admin", secondary: true },
+  { href: "/settings", label: "Settings", icon: "settings", perm: "settings.plans", group: "Admin", pinned: true },
+  { href: "/audit", label: "Audit log", icon: "audit", perm: "audit.view", group: "Admin", secondary: true },
 ];
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
@@ -38,7 +40,11 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     can(user.role, "branches.all") ? db.select({ id: branches.id, name: branches.name }).from(branches).where(eq(branches.active, true)).orderBy(asc(branches.name)) : Promise.resolve([]),
     activeBranch(user),
   ]);
-  const items: NavItem[] = NAV.filter((n) => can(user.role, n.perm)).map(({ href, label, icon, group }) => ({ href, label, icon, group }));
+  const items: NavItem[] = NAV.filter((n) => can(user.role, n.perm)).map(({ href, label, icon, group, secondary, pinned }) => ({ href, label, icon, group, secondary, pinned }));
+  const palette: PaletteGroup[] = [
+    { heading: "Quick actions", items: quickActionsFor(user.role).map((a) => ({ id: a.id, label: a.label, href: a.href, key: a.key })) },
+    { heading: "Go to", items: items.map((i) => ({ id: i.href, label: i.label, href: i.href })) },
+  ];
   return (
     <div style={{ ["--brand" as string]: gym.primaryColor, ["--brand-2" as string]: gym.accentColor }}>
       <SideNav items={items} gymName={gym.shortName} tagline={gym.tagline} />
@@ -54,7 +60,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             </div>
           )
         )}
-        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 pl-14 backdrop-blur lg:pl-8">
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white px-4 pl-14 lg:pl-8">
           <div className="flex min-w-0 items-center gap-3">
             <p className="hidden text-sm text-muted-foreground md:block">
               <span className="font-medium text-zinc-900">{fmtDate(todayIST())}</span> IST
@@ -62,6 +68,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             {branchList.length > 1 && <BranchSwitcher branches={branchList} value={scoped ?? "all"} action={switchBranchAction} />}
           </div>
           <div className="flex items-center gap-1">
+            <CommandPalette groups={palette} />
             <Link href="/account" className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-zinc-50" aria-label="My account">
               <Avatar name={user.name} size={32} />
               <span className="hidden leading-tight sm:block">
