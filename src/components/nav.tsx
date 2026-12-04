@@ -67,7 +67,7 @@ function Links({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => voi
         ))}
         {more.length > 0 && (
           <details open={moreActive} className="group">
-            <summary className="flex cursor-pointer list-none items-center gap-1 px-2 pb-1.5 text-[11px] font-medium tracking-[0.06em] text-zinc-400 uppercase [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-1 px-2 pb-1.5 min-h-6 text-[11px] font-medium tracking-[0.06em] text-zinc-400 uppercase [&::-webkit-details-marker]:hidden">
               More ({more.length})
               <ChevronRight className="size-3 transition-transform group-open:rotate-90" aria-hidden />
             </summary>
@@ -97,16 +97,46 @@ function Brand({ name, tagline }: { name: string; tagline: string }) {
 export function SideNav({ items, gymName, tagline }: { items: NavItem[]; gymName: string; tagline: string }) {
   const [open, setOpen] = React.useState(false);
   const openBtn = React.useRef<HTMLButtonElement>(null);
+  const dialogRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     if (!open) return;
+    // Keep Tab (and assistive tech) inside the menu: make everything outside the dialog inert while it is open, then restore.
+    const btn = openBtn.current;
+    const made: Element[] = [];
+    for (let node: Element | null = dialogRef.current; node && node.parentElement && node.parentElement !== document.body; node = node.parentElement) {
+      for (const sib of Array.from(node.parentElement.children)) {
+        if (sib !== node && !sib.hasAttribute("inert")) {
+          sib.setAttribute("inert", "");
+          made.push(sib);
+        }
+      }
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
-        openBtn.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      // Wrap Tab inside the menu (the rest of the page is inert, so focus would otherwise leave for the browser chrome).
+      const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialogRef.current.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialogRef.current.contains(active))) {
+        e.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      made.forEach((el) => el.removeAttribute("inert"));
+      btn?.focus(); // restore focus once the page is no longer inert
+    };
   }, [open]);
   return (
     <>
@@ -118,10 +148,10 @@ export function SideNav({ items, gymName, tagline }: { items: NavItem[]; gymName
         <Menu className="size-5" aria-hidden />
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div ref={dialogRef} className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-zinc-950 shadow-xl">
-            <button type="button" className="absolute top-4 right-3 rounded-lg p-1.5 text-zinc-400 hover:bg-white/10" aria-label="Close menu" autoFocus onClick={() => { setOpen(false); openBtn.current?.focus(); }}>
+            <button type="button" className="absolute top-4 right-3 rounded-lg p-1.5 text-zinc-400 hover:bg-white/10" aria-label="Close menu" autoFocus onClick={() => setOpen(false)}>
               <X className="size-5" aria-hidden />
             </button>
             <Brand name={gymName} tagline={tagline} />
