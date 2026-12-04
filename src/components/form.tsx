@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -218,21 +219,48 @@ export function InlineAction({
     [action],
   );
   const [, formAction] = useActionState(wrapped, {} as ActionState);
+  const [open, setOpen] = React.useState(false);
+  const formId = React.useId();
   return (
-    <form
-      action={formAction}
-      onSubmit={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
-      className={cn("inline", className)}
-    >
-      {Object.entries(fields).map(([k, v]) => (
-        <input key={k} type="hidden" name={k} value={v} />
-      ))}
-      <SubmitButton variant={variant} size={size} pendingText="…">
-        {icon}
-        {label}
-      </SubmitButton>
-    </form>
+    <span className={cn("inline", className)}>
+      <form id={formId} action={formAction} onSubmit={() => setOpen(false)} className="inline">
+        {Object.entries(fields).map(([k, v]) => (
+          <input key={k} type="hidden" name={k} value={v} />
+        ))}
+        {!confirm && (
+          <SubmitButton variant={variant} size={size} pendingText="…">
+            {icon}
+            {label}
+          </SubmitButton>
+        )}
+      </form>
+      {confirm && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button type="button" variant={variant} size={size}>
+              {icon}
+              {label}
+            </Button>
+          </DialogTrigger>
+          <DialogContent showCloseButton={false}>
+            <DialogHeader>
+              <DialogTitle>Please confirm</DialogTitle>
+              <DialogDescription>{confirm}</DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              {/* Safe choice first and focused: Enter on open must never run the destructive action. */}
+              <DialogClose asChild>
+                <Button type="button" variant="outline" autoFocus>
+                  Go back
+                </Button>
+              </DialogClose>
+              <Button type="submit" form={formId} variant={variant === "destructive" ? "destructive" : "default"}>
+                {label}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </span>
   );
 }

@@ -103,14 +103,15 @@ test("member books a class from the portal; front desk sees the roster", async (
   test.slow();
   await login(page, "member");
   await page.goto("/m/classes");
-  const card = page.getByTestId("member-class").filter({ has: page.getByRole("button", { name: /^Book$/ }) }).first();
+  // the last bookable class: far enough ahead that the 2 h cancel cut-off never depends on the time of day
+  const card = page.getByTestId("member-class").filter({ has: page.getByRole("button", { name: /^Book$/ }) }).last();
   const title = (await card.locator("p").first().textContent())!.trim();
   await card.getByRole("button", { name: "Book" }).click();
   await expect(page.getByText(/Booked! See you|added to the waitlist/)).toBeVisible();
   const booked = page.getByTestId("member-class").filter({ hasText: title }).first();
   await expect(booked.getByRole("button", { name: "Cancel" })).toBeVisible();
-  page.once("dialog", (d) => d.accept());
   await booked.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("dialog", { name: "Please confirm" }).getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByText("Booking cancelled")).toBeVisible();
   const ctx = await browser.newContext();
   const staff = await ctx.newPage();

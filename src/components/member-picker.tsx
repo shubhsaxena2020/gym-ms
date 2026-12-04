@@ -80,13 +80,18 @@ export function MemberPicker({ name = "memberId", onPick, initial, placeholder =
             <li className="px-3 py-2 text-muted-foreground">No members found</li>
           ) : (
             shown.map((r, i) => (
-              <li key={r.id} role="option" aria-selected={i === active}>
-                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(r)} className={`flex w-full justify-between px-3 py-2 text-left ${i === active ? "bg-zinc-100" : "hover:bg-zinc-50"}`}>
-                  <span className="font-medium">{r.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {r.code} · {r.phone}
-                  </span>
-                </button>
+              <li
+                key={r.id}
+                role="option"
+                aria-selected={i === active}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => choose(r)}
+                className={`flex w-full cursor-pointer justify-between px-3 py-2 text-left ${i === active ? "bg-zinc-100" : "hover:bg-zinc-50"}`}
+              >
+                <span className="font-medium">{r.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  {r.code} · {r.phone}
+                </span>
               </li>
             ))
           )}

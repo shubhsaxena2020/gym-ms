@@ -118,7 +118,7 @@ export function SideNav({ items, gymName, tagline }: { items: NavItem[]; gymName
       }
       if (e.key !== "Tab" || !dialogRef.current) return;
       // Wrap Tab inside the menu (the rest of the page is inert, so focus would otherwise leave for the browser chrome).
-      const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+      const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')).filter((el) => el.checkVisibility());
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
