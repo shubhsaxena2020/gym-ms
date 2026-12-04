@@ -103,12 +103,16 @@ test("member books a class from the portal; front desk sees the roster", async (
   test.slow();
   await login(page, "member");
   await page.goto("/m/classes");
-  // the last bookable class: far enough ahead that the 2 h cancel cut-off never depends on the time of day
-  const card = page.getByTestId("member-class").filter({ has: page.getByRole("button", { name: /^Book$/ }) }).last();
-  const title = (await card.locator("p").first().textContent())!.trim();
-  await card.getByRole("button", { name: "Book" }).click();
+  // the last bookable class: far enough ahead that the 2 h cancel cut-off never depends on the time of day.
+  // Keep its position, not its title: a weekly timetable repeats "07:00 · Zumba" on several days.
+  const cards = page.getByTestId("member-class");
+  await expect(cards.first()).toBeVisible();
+  let idx = (await cards.count()) - 1;
+  while (idx >= 0 && (await cards.nth(idx).getByRole("button", { name: /^Book$/ }).count()) === 0) idx--;
+  expect(idx, "no bookable class on the member timetable").toBeGreaterThanOrEqual(0);
+  const booked = cards.nth(idx);
+  await booked.getByRole("button", { name: "Book" }).click();
   await expect(page.getByText(/Booked! See you|added to the waitlist/)).toBeVisible();
-  const booked = page.getByTestId("member-class").filter({ hasText: title }).first();
   await expect(booked.getByRole("button", { name: "Cancel" })).toBeVisible();
   await booked.getByRole("button", { name: "Cancel" }).click();
   await page.getByRole("dialog", { name: "Please confirm" }).getByRole("button", { name: "Cancel" }).click();
