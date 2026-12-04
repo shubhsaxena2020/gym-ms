@@ -3,6 +3,7 @@ import postgres from "postgres";
 import { sql } from "drizzle-orm";
 import * as schema from "./schema";
 import { appDbUrl } from "./url";
+import { withReadRetry } from "./retry";
 
 export type DB = PostgresJsDatabase<typeof schema>;
 
@@ -42,10 +43,10 @@ async function createPglite(): Promise<DB> {
 async function create(): Promise<DB> {
   const url = appDbUrl();
   if (url) {
-    const client = postgres(url, { max: Number(process.env.DB_POOL_MAX ?? 5), prepare: false, idle_timeout: 60, max_lifetime: 600, connect_timeout: 8 });
+    const client = postgres(url, { max: Number(process.env.DB_POOL_MAX ?? 2), prepare: false, idle_timeout: 60, max_lifetime: 600, connect_timeout: 8 });
     try {
       const t = performance.now();
-      await client`select 1`;
+      await withReadRetry(() => client`select 1`);
       console.log(`perf db.connect ${Math.round(performance.now() - t)}ms`);
       g.__gmsMode = "postgres";
       g.__gmsEverConnected = true;
