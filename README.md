@@ -43,7 +43,7 @@ npm install
 npm run dev              # http://localhost:3000 — demo mode (in-memory Postgres via PGlite, auto-seeded)
 npm test                 # unit tests (Vitest). Add TEST_DATABASE_URL=postgres://… to also run real-Postgres race tests
 npm run build && npx next start -p 3217
-E2E_BASE_URL=http://localhost:3217 npm run test:e2e   # Playwright, desktop + mobile
+E2E_BASE_URL=http://localhost:3217 npm run test:e2e   # Playwright, desktop + mobile (local app and database only; the tests write data)
 ```
 
 With a real Postgres: `DATABASE_URL=postgres://… npm run db:migrate && npm run db:seed` (seed skips if users exist). After changing `src/db/schema.ts`: `npm run db:generate`.
