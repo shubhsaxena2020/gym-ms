@@ -78,7 +78,7 @@ export function Heatmap({ grid, fromHour = 5, toHour = 22 }: { grid: number[][];
   const hours = Array.from({ length: toHour - fromHour + 1 }, (_, i) => fromHour + i);
   const order = [1, 2, 3, 4, 5, 6, 0];
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto" role="region" aria-label="Busy hours chart" tabIndex={0}>
       <table className="w-full border-separate border-spacing-0.5 text-[10px]" aria-label="Average check-ins by weekday and hour">
         <thead>
           <tr>

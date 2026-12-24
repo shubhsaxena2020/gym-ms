@@ -49,7 +49,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <StatCard label="Profit" value={formatINR(r.profit)} tone={r.profit >= 0 ? "good" : "bad"} />
         <StatCard label="GST collected" value={formatINR(r.gst.reduce((s, g) => s + g.cgst + g.sgst, 0))} sub="CGST + SGST on invoices" />
       </div>
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Section title="Revenue by month" actions={<CsvLink href={csv("payments")} />}>
           <BarChart ariaLabel="Net collections by month" data={r.byMonth.map((m) => ({ label: m.month, value: m.collected - m.refunds }))} format={(v) => formatINR(v)} />
           <table className="mt-4 w-full text-sm">
@@ -98,6 +98,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </ul>
         </Section>
         <Section title="GST summary (output tax)" description="For your CA / GSTR-1. Confirm rates with your CA." actions={<CsvLink href={csv("gst")} />}>
+          <div className="overflow-x-auto" role="region" aria-label="GST summary table" tabIndex={0}>
           <table className="w-full text-sm" data-testid="gst-table">
             <thead className="text-left text-xs text-muted-foreground">
               <tr>
@@ -122,6 +123,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               ))}
             </tbody>
           </table>
+          </div>
         </Section>
         <Section title="Expenses & P&L" actions={<CsvLink href={csv("expenses")} />}>
           <ul className="tabular space-y-1.5 text-sm">

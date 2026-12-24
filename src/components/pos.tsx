@@ -92,7 +92,7 @@ export function Pos({
   const grouped = Object.entries(CAT_LABEL).map(([cat, label]) => ({ label, plans: plans.filter((p) => p.category === cat && (!upgrade || (cat === "membership" && p.price > upgrade.price))) })).filter((g) => g.plans.length);
 
   return (
-    <ActionForm action={checkoutAction} className="grid gap-6 lg:grid-cols-[1fr_380px]">
+    <ActionForm action={checkoutAction} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
       <input type="hidden" name="items" value={JSON.stringify(items)} />
       <input type="hidden" name="registration" value={registration && hasReg && !upgrade ? "1" : "0"} />
       <div className="space-y-6">
@@ -109,7 +109,7 @@ export function Pos({
         <section className="rounded-xl border bg-white p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">Items</h2>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <NativeSelect
                 aria-label="Add a plan"
                 value=""

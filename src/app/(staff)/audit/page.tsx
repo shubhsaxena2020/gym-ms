@@ -21,7 +21,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       <form className="mb-4 max-w-sm">
         <Input name="q" defaultValue={q} placeholder="Filter by action, e.g. invoice, login, refund" aria-label="Filter" />
       </form>
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-xl border bg-white" role="region" aria-label="Audit log table" tabIndex={0}>
         <table className="w-full text-sm" data-testid="audit-table">
           <thead className="border-b bg-zinc-50 text-left text-xs text-muted-foreground">
             <tr>
