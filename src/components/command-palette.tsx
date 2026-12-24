@@ -60,12 +60,12 @@ export function CommandPalette({ groups }: { groups: PaletteGroup[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="no-print inline-flex h-8 items-center gap-2 rounded-md border border-zinc-300 bg-white px-2.5 text-[13px] text-zinc-600 hover:bg-zinc-50"
+        className="no-print inline-flex h-8 shrink-0 items-center gap-2 rounded-md border border-zinc-300 bg-white px-2.5 text-[13px] text-zinc-600 hover:bg-zinc-50"
       >
         <Search className="h-3.5 w-3.5" aria-hidden />
         <span className="sr-only">Open command palette:</span>
         <span className="hidden sm:inline">Search</span>
-        <kbd className="rounded border border-zinc-200 px-1 font-mono text-[11px] text-zinc-600">Ctrl K</kbd>
+        <kbd className="hidden rounded border border-zinc-200 px-1 font-mono text-[11px] text-zinc-600 sm:inline-block">Ctrl K</kbd>
       </button>
       <Command.Dialog
         open={open}

@@ -166,11 +166,11 @@ export function SideNav({ items, gymName, tagline }: { items: NavItem[]; gymName
 export function BranchSwitcher({ branches, value, action }: { branches: { id: string; name: string }[]; value: string; action: (fd: FormData) => void }) {
   const ref = React.useRef<HTMLFormElement>(null);
   return (
-    <form ref={ref} action={action} className="flex items-center gap-1.5">
+    <form ref={ref} action={action} className="flex min-w-0 items-center gap-1.5">
       <label htmlFor="branch-switch" className="sr-only">
         Branch
       </label>
-      <select id="branch-switch" name="branch" defaultValue={value} onChange={() => ref.current?.requestSubmit()} className="h-8 max-w-[11rem] rounded-lg border bg-white px-2 text-sm" data-testid="branch-switcher">
+      <select id="branch-switch" name="branch" defaultValue={value} onChange={() => ref.current?.requestSubmit()} className="h-8 w-full min-w-0 max-w-[11rem] rounded-lg border bg-white px-2 text-sm" data-testid="branch-switcher">
         <option value="all">All branches</option>
         {branches.map((b) => (
           <option key={b.id} value={b.id}>
