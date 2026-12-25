@@ -41,6 +41,8 @@ async function main() {
   }
 }
 main().catch((e) => {
-  console.error((e instanceof Error ? e.message : String(e)).replace(/postgres(ql)?:\/\/\S+/g, "postgres://***"));
+  // A failed query carries the whole statement and its values; the database's own reason is in `cause`.
+  const err = e as Error & { cause?: Error };
+  console.error((err.cause?.message ?? (err.message || String(e))).slice(0, 2000).replace(/postgres(ql)?:\/\/\S+/g, "postgres://***"));
   process.exit(1);
 });
