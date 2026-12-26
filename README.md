@@ -57,7 +57,7 @@ DEMO_DATABASE_URL=postgres://… npm run demo:reset                             
 DEMO_DATABASE_URL=postgres://… npm run demo:reset -- --apply --confirm=<target it printed>
 ```
 
-Back up first (`pg_dump -Fc -f demo-backup.dump "<url>"`): `--apply` deletes all members without a login, and all invoices, payments, memberships, attendance, classes, PT sessions, leads, expenses, messages, documents and the audit log. It keeps logins, branches, settings and plans, including any changes visitors made to them.
+Back up first (`pg_dump -Fc -f demo-backup.dump "<url>"`): `--apply` deletes all members without a login, and all invoices, payments, memberships, attendance, classes, PT sessions, leads, expenses, day closes, measurements, workout/diet plans, messages, documents, AI history and the audit log, then writes new demo rows. Members with a login keep their id, code, name and phone; their other details are replaced. It keeps logins, branches, settings and plans, including any changes visitors made to them.
 
 ## Environment variables
 
