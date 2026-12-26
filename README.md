@@ -3,10 +3,10 @@
 Gym management system for Indian gyms: a staff/owner dashboard and a mobile member portal. Built for **Fit Body Club Arena, Kanpur** (demo client), fully white-label: name, colours, plans, taxes, rules, branches and message templates are all settings.
 
 - **Live:** https://gym-ms-iota.vercel.app (health: `/api/health`, public enquiry form: `/enquire`)
-- **Repo:** https://github.com/shubhsaxena2020/gym-ms (private)
+- **Repo:** https://github.com/shubhsaxena2020/gym-ms
 - Research: [research/](research/) · Plan: [docs/PLAN.md](docs/PLAN.md) · QA: [docs/QA.md](docs/QA.md) · Competitor comparison: [docs/COMPARISON.md](docs/COMPARISON.md)
 
-> All data on the live site is **fictional DEMO data** (members `FBC-00xx`, phones `90000xxxxx`, placeholder GSTIN). Do not enter real member data until the owner steps below are done.
+> All data on the live site is **fictional DEMO data** (member codes `FBC-…`, phones `90000xxxxx` or, after a demo reset, `64000xxxxx`; placeholder GSTIN). Do not enter real member data until the owner steps below are done.
 
 ## Demo logins
 
@@ -47,6 +47,17 @@ E2E_BASE_URL=http://localhost:3217 npm run test:e2e   # Playwright, desktop + mo
 ```
 
 With a real Postgres: `DATABASE_URL=postgres://… npm run db:migrate && npm run db:seed` (seed skips if users exist). After changing `src/db/schema.ts`: `npm run db:generate`.
+
+## Re-dating the demo data
+
+`npm run demo:reset` rebuilds the demo data around today (IST). It reads only `DEMO_DATABASE_URL` and refuses any database that does not look like the demo.
+
+```bash
+DEMO_DATABASE_URL=postgres://… npm run demo:reset                                      # dry run, changes nothing
+DEMO_DATABASE_URL=postgres://… npm run demo:reset -- --apply --confirm=<target it printed>
+```
+
+Back up first (`pg_dump -Fc -f demo-backup.dump "<url>"`): `--apply` deletes all members without a login, and all invoices, payments, memberships, attendance, classes, PT sessions, leads, expenses, messages, documents and the audit log. It keeps logins, branches, settings and plans, including any changes visitors made to them.
 
 ## Environment variables
 
