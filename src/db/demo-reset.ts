@@ -74,8 +74,8 @@ export async function buildDemoPlan(db: Executor, now = new Date()) {
   const int = (lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
   const pad = (n: number, w = 2) => String(n).padStart(w, "0");
   const clock = (lo: number, hi: number) => `${pad(int(lo, hi))}:${pad(int(0, 59))}`;
-  /** An instant on `date`, never later than now. */
-  const at = (date: string, hhmm: string) => new Date(Math.min(istInstant(date, hhmm).getTime(), now.getTime() - int(2, 40) * 60000));
+  /** An instant on `date` (IST), never later than now. Just after midnight it stays on `date`. */
+  const at = (date: string, hhmm: string) => new Date(Math.max(istInstant(date, "00:00").getTime(), Math.min(istInstant(date, hhmm).getTime(), now.getTime() - int(2, 40) * 60000)));
 
   const users = await db.select().from(s.users);
   const owner = users.find((u) => u.email === "owner@fbc.demo")!;
@@ -370,7 +370,7 @@ export async function buildDemoPlan(db: Executor, now = new Date()) {
       const chosen = new Set<Member>();
       while (chosen.size < count) chosen.add(pick(pool));
       const past = startsAt < now;
-      [...chosen].forEach((m, i) => classBookings.push({ sessionId: session.id, memberId: m.id, status: past ? (rnd() < 0.85 ? "attended" : "no_show") : i < slot.capacity ? "booked" : "waitlist", createdAt: new Date(Math.min(startsAt.getTime() - 86400000, now.getTime()) + i * 60000) }));
+      [...chosen].forEach((m, i) => classBookings.push({ sessionId: session.id, memberId: m.id, status: past ? (rnd() < 0.85 ? "attended" : "no_show") : i < slot.capacity ? "booked" : "waitlist", createdAt: new Date(Math.min(startsAt.getTime() - 86400000, now.getTime() - 3600000) + i * 60000) }));
     }
   }
 

@@ -45,6 +45,17 @@ describe("demo reset", () => {
     expect(await logins()).toEqual(before);
   }, 180_000);
 
+  it("keeps records on their IST day just after midnight, with nothing in the future", async () => {
+    const db = await createTestDb();
+    const now = istInstant("2027-03-07", "00:05");
+    const plan = await buildDemoPlan(db, now);
+    const rows = <T>(table: unknown) => plan.inserts.find(([t]) => t === table)![1] as T[];
+    const dated = [s.invoices, s.payments].flatMap((t) => rows<{ date: string; createdAt: Date }>(t));
+    expect(dated.filter((r) => r.date === "2027-03-07").length).toBeGreaterThan(0);
+    expect(dated.filter((r) => istDate(r.createdAt) !== r.date)).toEqual([]);
+    expect([...dated, ...rows<{ createdAt: Date }>(s.classBookings)].filter((r) => r.createdAt > now)).toEqual([]);
+  }, 120_000);
+
   it("fingerprints a target without the password", () => {
     const a = targetFingerprint("postgres://tenant-a:one@db.example.com/postgres");
     expect(a).toBe(targetFingerprint("postgres://tenant-a:two@db.example.com/postgres"));
