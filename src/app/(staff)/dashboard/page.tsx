@@ -47,7 +47,8 @@ export default async function DashboardPage() {
       .where(and(eq(classSessions.date, today), eq(classSessions.status, "scheduled"), branchId ? eq(classSessions.branchId, branchId) : undefined))
       .orderBy(asc(classSessions.startTime)),
   ]);
-  const atRisk = churn.filter((c) => c.risk.level !== "low" && (!isTrainer || c.trainerId === user.id)).slice(0, 6);
+  const allAtRisk = churn.filter((c) => c.risk.level !== "low" && (!isTrainer || c.trainerId === user.id));
+  const atRisk = allAtRisk.slice(0, 6);
   const myClasses = isTrainer ? classesToday.filter((c) => c.trainerId === user.id) : classesToday;
 
   const highRisk = churn.filter((c) => c.risk.level === "high" && (!isTrainer || c.trainerId === user.id)).length;
@@ -173,7 +174,7 @@ export default async function DashboardPage() {
             )}
           </Fold>
         )}
-        <Fold title="Churn risk" summary={atRisk.length ? `${atRisk.length} member${atRisk.length === 1 ? "" : "s"} at risk` : "no members at risk"}>
+        <Fold title="Churn risk" summary={atRisk.length ? `${allAtRisk.length} member${allAtRisk.length === 1 ? "" : "s"} at risk${allAtRisk.length > atRisk.length ? `, top ${atRisk.length} shown` : ""}` : "no members at risk"}>
           {atRisk.length === 0 ? (
             <p className="py-4 text-[13px] text-zinc-600">No members at risk right now.</p>
           ) : (

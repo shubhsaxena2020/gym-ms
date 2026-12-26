@@ -60,10 +60,10 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           </Button>
         </form>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <form className="flex items-center gap-2">
+          <form className="flex w-full items-center gap-2 sm:w-auto">
             {sp.q && <input type="hidden" name="q" value={sp.q} />}
             {sp.status && <input type="hidden" name="status" value={sp.status} />}
-            <select name="trainer" defaultValue={sp.trainer ?? ""} className="h-8 rounded-lg border bg-white px-2" aria-label="Trainer">
+            <select name="trainer" defaultValue={sp.trainer ?? ""} className="h-8 min-w-0 flex-1 rounded-lg border bg-white px-2 sm:flex-none" aria-label="Trainer">
               <option value="">All trainers</option>
               {trainers.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -71,7 +71,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 </option>
               ))}
             </select>
-            <select name="sort" defaultValue={sp.sort ?? ""} className="h-8 rounded-lg border bg-white px-2" aria-label="Sort">
+            <select name="sort" defaultValue={sp.sort ?? ""} className="h-8 min-w-0 flex-1 rounded-lg border bg-white px-2 sm:flex-none" aria-label="Sort">
               <option value="">Name A-Z</option>
               <option value="expiry">Expiry date</option>
               <option value="visit">Least recent visit</option>
